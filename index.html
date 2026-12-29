@@ -94,13 +94,15 @@
         </a>
         <nav class="nav-links">
           <a href="#" class="nav-bible-btn" onclick="openBibleView();return false;">📖 A BÍBLIA</a>
-          <a href="#livros" onclick="showHomeView()">Livros</a>
+          <a href="#curso-teologia" class="nav-course-btn" onclick="openCourseView();return false;">🎓 Curso de Teologia</a>
+          <a href="#livros-autor" class="nav-kdp-btn" onclick="openKdpView();return false;">📕 Livros na Amazon</a>
+          <a href="#livros" onclick="showHomeView()">Áudiolivros</a>
           <a href="#sabado" onclick="showHomeView()">Sábados</a>
           <a href="#domingo" onclick="showHomeView()">Domingos</a>
           <a href="#trilhas" onclick="showHomeView()">Trilhas</a>
           <a href="#" onclick="openMyTrailsModal();return false;">Minhas Trilhas <span class="count-pill" id="myTrailsBadge">0</span></a>
           <a href="#" onclick="openHistoryModal();return false;">Histórico</a>
-          <a href="#" class="nav-pix-btn" onclick="openPixModal();return false;">💚 Apoiar (Pix)</a>
+          <a href="#" class="nav-pix-btn" onclick="openPixModal();return false;">💚 Pix</a>
         </nav>
         <div class="topbar-right">
           <div class="search-wrap">
@@ -148,6 +150,58 @@
       </section>
     </main>
 
+    <!-- ================= VISÃO DEDICADA: CURSO DE TEOLOGIA (A BÚSSOLA DA FÉ) ================= -->
+    <main id="courseView" class="hidden">
+      <section class="section" style="margin-top:24px;">
+        <div class="bible-view-header">
+          <div>
+            <button class="btn-ghost btn-sm" onclick="showHomeView()" style="margin-bottom:12px;">← Voltar para a Home</button>
+            <h1>🎓 Curso de Teologia — A Bússola da Fé</h1>
+            <p class="muted" style="margin-top:4px;">
+              41 aulas interativas em <strong>6 idiomas (PT · EN · ES · FR · IT · DE)</strong> com Podcasts IA embutidos, baseadas no livro <em>A Bússola da Fé</em> de Vinicius Piratelli.
+            </p>
+            <div class="course-progress-bar-wrap">
+              <div class="course-progress-label" id="courseProgressLabel">Progresso: 0 / 41 aulas concluídas</div>
+              <div class="course-progress-track"><div class="course-progress-fill" id="courseProgressFill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="bible-guide-box">
+            <strong>📖 Baseado no livro "A Bússola da Fé"</strong>
+            <p style="margin:6px 0 10px;">Quer ler o livro completo em eBook na Amazon / Kindle Unlimited ou conferir o Prefácio e Capítulo 1 agora?</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary btn-sm" onclick="openSampleReader('book_1')">📖 Ler Amostra Grátis</button>
+              <button class="btn-gold-outline btn-sm" onclick="openKdpView()">📕 Ver todos os 6 livros</button>
+            </div>
+          </div>
+        </div>
+        <div id="coursePartsContainer"></div>
+      </section>
+    </main>
+
+    <!-- ================= VISÃO DEDICADA: LIVROS DO AUTOR (AMAZON / KINDLE) ================= -->
+    <main id="kdpView" class="hidden">
+      <section class="section" style="margin-top:24px;">
+        <div class="bible-view-header">
+          <div>
+            <button class="btn-ghost btn-sm" onclick="showHomeView()" style="margin-bottom:12px;">← Voltar para a Home</button>
+            <h1>📕 Biblioteca do Autor — Vinicius Piratelli</h1>
+            <p class="muted" style="margin-top:4px;">
+              6 livros em formato digital <strong>Amazon Kindle &amp; Kindle Unlimited</strong> — <strong>2 saindo esta semana</strong> e os outros <strong>4 nas próximas duas semanas</strong>. Leia gratuitamente o Prefácio + Capítulo 1 de cada obra aqui mesmo!
+            </p>
+          </div>
+          <div class="bible-guide-box">
+            <strong>🎁 Amostra Gratuita Liberada (6 livros)</strong>
+            <div>• Clique em <strong>"📖 Ler Amostra Grátis"</strong> em qualquer capa para abrir o leitor confortável (com ajuste de fonte e modo sépia/escuro/claro).</div>
+          </div>
+        </div>
+
+        <div class="kdp-grid" id="kdpBooksGrid"></div>
+
+        <!-- Cartão Oficial do Autor -->
+        <div class="author-card" id="authorBioCard"></div>
+      </section>
+    </main>
+
     <!-- ================= VISÃO HOME ================= -->
     <main id="homeView">
       <!-- Hero Destaque da Semana -->
@@ -171,21 +225,53 @@
         <div class="grid-results" id="searchGrid"></div>
       </section>
 
-      <!-- Banner/Botão Dedicado A BÍBLIA -->
+      <!-- Atalhos Principais: A BÍBLIA + CURSO DE TEOLOGIA -->
       <section class="section">
-        <div class="bible-entry-banner" onclick="openBibleView()">
-          <div class="bible-entry-left">
-            <span class="hero-tag" style="margin-bottom:8px;">📖 ESTUDO BÍBLICO COMPLETO • 3 IDIOMAS</span>
-            <h2>A BÍBLIA — Livro a Livro e Capítulo a Capítulo</h2>
-            <p class="muted" id="bibleBannerSub">
-              Acesse os 66 livros (Antigo e Novo Testamento) organizados em ordem exata em 🇧🇷 Português, 🇺🇸 English e 🇪🇸 Español, com guia fácil de navegação.
-            </p>
-          </div>
-          <div class="bible-entry-right">
+        <div class="dual-feature-grid">
+          <div class="bible-entry-banner" onclick="openBibleView()">
+            <div class="bible-entry-left">
+              <span class="hero-tag" style="margin-bottom:8px;">📖 ESTUDO BÍBLICO • 3 IDIOMAS</span>
+              <h2>A BÍBLIA — Livro a Livro</h2>
+              <p class="muted" id="bibleBannerSub">
+                66 livros organizados capítulo a capítulo em Português, English e Español.
+              </p>
+            </div>
             <button type="button" class="btn-primary" onclick="event.stopPropagation();openBibleView();">
-              📖 Entrar em A BÍBLIA →
+              📖 Abrir A BÍBLIA →
             </button>
           </div>
+
+          <div class="course-entry-banner" onclick="openCourseView()">
+            <div class="bible-entry-left">
+              <span class="hero-tag" style="margin-bottom:8px;border-color:rgba(168,85,247,0.5);color:#d8b4fe;background:rgba(168,85,247,0.16);">🎓 CURSO COMPLETO • 6 IDIOMAS</span>
+              <h2>Curso de Teologia — A Bússola da Fé</h2>
+              <p class="muted">
+                41 aulas interativas em 8 módulos (PT · EN · ES · FR · IT · DE) com Podcasts IA, baseadas no livro <em>A Bússola da Fé</em>.
+              </p>
+            </div>
+            <button type="button" class="btn-gold-outline" onclick="event.stopPropagation();openCourseView();">
+              🎓 Acessar 41 Aulas →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Banner Promocional dos 6 Livros na Amazon / Kindle Unlimited -->
+      <section class="section" id="kdpPromoSection">
+        <div class="kdp-promo-banner">
+          <div class="kdp-promo-text">
+            <span class="hero-tag" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fbbf24;">🔥 LANÇAMENTO AMAZON KINDLE &amp; KINDLE UNLIMITED</span>
+            <h2>Os 6 Livros de Vinicius Piratelli — Leia o Prefácio + Cap. 1 Grátis!</h2>
+            <p class="muted">
+              <strong>2 livros saindo esta semana</strong> (<em>A Bússola da Fé</em> e <em>Escolhidos da Babilônia</em>) e os outros <strong>4 nas próximas duas semanas</strong> (Trilogia <em>Sentinelas do Reino</em> + romances cristãos <em>Não Me Faltará</em> e <em>As Coisas que Ficam</em>).
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn-primary" onclick="openKdpView()">📕 Ver Vitrine dos 6 Livros →</button>
+              <button class="btn-gold-outline" onclick="openSampleReader('book_1')">📖 Ler Amostra: A Bússola da Fé</button>
+              <button class="btn-ghost" onclick="openSampleReader('book_2')">⚔️ Ler Amostra: Escolhidos da Babilônia</button>
+            </div>
+          </div>
+          <div class="kdp-promo-covers" id="kdpPromoCovers"></div>
         </div>
       </section>
 
@@ -293,6 +379,28 @@
           <button class="btn-ghost" onclick="clearHistory()">🗑️ Limpar</button>
         </div>
         <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- Modal Leitor de Amostra Gratuita (Prefácio + Cap. 1) -->
+    <div class="modal-backdrop hidden" id="sampleReaderModal" onclick="if(event.target===this)closeModal('sampleReaderModal')">
+      <div class="modal-box reader-modal-box reader-dark" id="readerBox">
+        <div class="reader-toolbar">
+          <div class="reader-book-info">
+            <strong id="readerTitle">Amostra Gratuita</strong>
+            <span id="readerSub" class="muted" style="font-size:0.78rem;">Prefácio + Capítulo 1</span>
+          </div>
+          <div class="reader-controls">
+            <button class="btn-ghost btn-sm" onclick="adjustReaderFont(-1)" title="Diminuir fonte">A-</button>
+            <button class="btn-ghost btn-sm" onclick="adjustReaderFont(1)" title="Aumentar fonte">A+</button>
+            <button class="btn-ghost btn-sm" onclick="setReaderTheme('dark')">🌙</button>
+            <button class="btn-ghost btn-sm" onclick="setReaderTheme('sepia')">📖</button>
+            <button class="btn-ghost btn-sm" onclick="setReaderTheme('light')">☀️</button>
+            <button class="btn-ghost btn-sm" onclick="closeModal('sampleReaderModal')">✕</button>
+          </div>
+        </div>
+        <article id="readerContent" class="reader-content"></article>
+        <div id="readerFooterCta" class="reader-footer-cta"></div>
       </div>
     </div>
 

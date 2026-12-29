@@ -15,9 +15,12 @@ let BIBLE_LANG = 'all';
 let BIBLE_TEST = 'ALL';
 let MODAL_PIX_AMOUNT = 30;
 let MODAL_PIX_CODE = '';
+let READER_FONT_SIZE = 18;
+const SEU_WHATSAPP = "5511996270172";
 
 const STORAGE_HISTORY = 'dt_history_v1';
 const STORAGE_TRAILS = 'dt_my_trails_v1';
+const STORAGE_COURSE = 'dt_course_done_v1';
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -141,16 +144,223 @@ async function handleQuickRegister(event) {
   }
 }
 
-/* ================= VISÕES: HOME vs A BÍBLIA ================= */
-function openBibleView() {
+/* ================= VISÕES: HOME vs A BÍBLIA vs CURSO TEOLOGIA vs LIVROS KDP ================= */
+function hideAllViews() {
   document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('bibleView').classList.add('hidden');
+  document.getElementById('courseView').classList.add('hidden');
+  document.getElementById('kdpView').classList.add('hidden');
+}
+function openBibleView() {
+  hideAllViews();
   document.getElementById('bibleView').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   renderBibleGrid();
 }
+function openCourseView() {
+  hideAllViews();
+  document.getElementById('courseView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderCourseView();
+}
+function openKdpView() {
+  hideAllViews();
+  document.getElementById('kdpView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderKdpView();
+}
 function showHomeView() {
-  document.getElementById('bibleView').classList.add('hidden');
+  hideAllViews();
   document.getElementById('homeView').classList.remove('hidden');
+}
+
+/* ================= CURSO DE TEOLOGIA (A BÚSSOLA DA FÉ) ================= */
+function getCourseDone() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_COURSE) || '{}'); } catch { return {}; }
+}
+function toggleCourseDone(num) {
+  const done = getCourseDone();
+  if (done[num]) delete done[num];
+  else done[num] = Date.now();
+  localStorage.setItem(STORAGE_COURSE, JSON.stringify(done));
+  renderCourseView();
+}
+function renderCourseView() {
+  const course = CATALOG?.theologyCourse;
+  const container = document.getElementById('coursePartsContainer');
+  if (!course || !course.lessons) {
+    container.innerHTML = '<p class="muted">Curso carregando...</p>';
+    return;
+  }
+  const doneMap = getCourseDone();
+  const total = course.lessons.length;
+  const doneCnt = Object.keys(doneMap).length;
+  document.getElementById('courseProgressLabel').textContent = `Seu progresso: ${doneCnt} / ${total} aulas concluídas (${Math.round((doneCnt / Math.max(1, total)) * 100)}%)`;
+  document.getElementById('courseProgressFill').style.width = `${Math.round((doneCnt / Math.max(1, total)) * 100)}%`;
+
+  const byPart = new Map();
+  for (const l of course.lessons) {
+    if (!byPart.has(l.part)) byPart.set(l.part, { part: l.part, title: l.partTitlePt, lessons: [] });
+    byPart.get(l.part).lessons.push(l);
+  }
+
+  container.innerHTML = [...byPart.values()].sort((a, b) => a.part - b.part).map(grp => `
+    <div class="course-part-card">
+      <h3 class="course-part-title">Parte ${grp.part} — ${esc(grp.title)}</h3>
+      <div class="course-lessons-grid">
+        ${grp.lessons.map(l => {
+          const isDone = Boolean(doneMap[l.num]);
+          return `
+            <div class="course-lesson-row ${isDone ? 'done' : ''}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                  <span style="font-size:0.74rem;font-weight:800;color:var(--gold);">AULA ${String(l.num).padStart(2, '0')}</span>
+                  ${l.hasAudio ? '<span class="lang-pill has">🎧 Com Podcast IA</span>' : '<span class="lang-pill">🌐 6 Idiomas</span>'}
+                </div>
+                <div style="font-weight:700;font-size:0.93rem;">${esc(l.titlePt)}</div>
+                <div class="muted" style="font-size:0.77rem;margin-top:2px;">${esc(l.titleEn)}</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+                <a class="btn-primary btn-sm" href="${esc(l.file)}">Abrir Aula →</a>
+                <button class="btn-ghost btn-sm" onclick="toggleCourseDone(${l.num})">${isDone ? '✅ Concluída' : '○ Marcar feita'}</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ================= VITRINE KDP (6 LIVROS) + LEITOR DE AMOSTRA ================= */
+function renderKdpPromoOnHome() {
+  const kdp = CATALOG?.kdpCatalog;
+  if (!kdp || !kdp.books?.length) {
+    document.getElementById('kdpPromoSection')?.classList.add('hidden');
+    return;
+  }
+  document.getElementById('kdpPromoCovers').innerHTML = kdp.books.map(b =>
+    `<img class="kdp-mini-cover" src="${esc(b.cover)}" alt="${esc(b.title)}" title="${esc(b.title)} — Clique para ler amostra" onclick="openSampleReader('${b.id}')" />`
+  ).join('');
+}
+
+function renderKdpView() {
+  const kdp = CATALOG?.kdpCatalog;
+  if (!kdp) return;
+  document.getElementById('kdpBooksGrid').innerHTML = kdp.books.map(b => {
+    const isThisWeek = /esta semana/i.test(b.publishWave || '');
+    const priceStr = typeof b.priceBrl === 'number' ? `R$ ${b.priceBrl.toFixed(2).replace('.', ',')}` : '';
+    const whatsMsg = encodeURIComponent(`Olá, Vinicius! Quero ser avisado(a) assim que o livro "${b.title}" ficar disponível na Amazon / Kindle!`);
+    const amazonBtn = b.amazonUrlBr
+      ? `<a class="btn-primary btn-sm" href="${esc(b.amazonUrlBr)}" target="_blank" rel="noopener">🛒 Comprar / Kindle Unlimited ↗</a>`
+      : `<a class="btn-gold-outline btn-sm" href="https://wa.me/${SEU_WHATSAPP}?text=${whatsMsg}" target="_blank" rel="noopener">🔔 Avise-me na Amazon</a>`;
+
+    return `
+      <div class="kdp-card ${isThisWeek ? 'launching' : ''}">
+        <div class="kdp-card-top">
+          <img class="kdp-book-cover" src="${esc(b.cover)}" alt="${esc(b.title)}" onclick="openSampleReader('${b.id}')" />
+          <div style="min-width:0;flex:1;">
+            <span class="kdp-wave-badge ${isThisWeek ? 'now' : 'soon'}">${isThisWeek ? '🔥 ' : '📅 '}${esc(b.publishWave)}</span>
+            <h3 style="font-size:1.12rem;line-height:1.25;">${esc(b.title)}</h3>
+            <div class="muted" style="font-size:0.82rem;margin-top:2px;">${esc(b.subtitle)}</div>
+            <div class="kdp-price-row">
+              ${priceStr ? `<span>${priceStr}</span>` : ''}
+              <span>• Kindle Unlimited</span>
+              ${b.estPages ? `<span>• ~${b.estPages} págs</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="kdp-tagline">“${esc(b.tagline)}”</div>
+        <div class="kdp-synopsis">${esc(b.synopsis)}</div>
+        <div class="kdp-actions">
+          <button class="btn-primary btn-sm" onclick="openSampleReader('${b.id}')">📖 Ler Amostra Grátis (Prefácio + Cap. 1)</button>
+          ${amazonBtn}
+          ${b.id === 'book_1' ? `<button class="btn-ghost btn-sm" onclick="openCourseView()">🎓 Ir para o Curso (41 Aulas)</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  const au = kdp.author;
+  document.getElementById('authorBioCard').innerHTML = `
+    ${au.photo ? `<img class="author-photo" src="${esc(au.photo)}" alt="${esc(au.name)}" />` : ''}
+    <div style="flex:1;min-width:240px;">
+      <span class="hero-tag" style="margin-bottom:6px;">✍️ SOBRE O AUTOR</span>
+      <h2 style="margin-bottom:8px;">${esc(au.name)}</h2>
+      <p class="muted" style="margin-bottom:14px;">${esc(au.bioFull || au.bioShort)}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn-ghost btn-sm" href="${esc(au.youtube)}" target="_blank" rel="noopener">🔴 YouTube (@iaeteologia) ↗</a>
+        <a class="btn-ghost btn-sm" href="${esc(au.spotify)}" target="_blank" rel="noopener">🟢 Spotify ↗</a>
+        <a class="btn-ghost btn-sm" href="${esc(au.instagram)}" target="_blank" rel="noopener">📸 Instagram (${esc(au.instagramHandle)}) ↗</a>
+      </div>
+    </div>
+  `;
+}
+
+function renderMarkdownSample(md) {
+  const safe = esc(md || '').replace(/\[\^\d+\]/g, '');
+  const lines = safe.split(/\r?\n/);
+  let html = '';
+  let inList = false;
+  const inline = (t) => t
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      if (inList) { html += '</ul>'; inList = false; }
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h2>${inline(line.slice(3))}</h2>`;
+    } else if (line.startsWith('# ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h1>${inline(line.slice(2))}</h1>`;
+    } else if (/^(\d+\.|[-•])\s+/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${inline(line.replace(/^(\d+\.|[-•])\s+/, ''))}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${inline(line)}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+
+function openSampleReader(bookId) {
+  const b = CATALOG?.kdpCatalog?.books?.find(x => x.id === bookId);
+  if (!b) return;
+  document.getElementById('readerTitle').textContent = `${b.title} — Amostra Gratuita`;
+  document.getElementById('readerSub').textContent = `${b.subtitle} · ${b.publishWave}`;
+  const contentEl = document.getElementById('readerContent');
+  contentEl.innerHTML = renderMarkdownSample(b.sampleExcerptMarkdown);
+  contentEl.style.fontSize = READER_FONT_SIZE + 'px';
+  contentEl.scrollTop = 0;
+
+  const whatsMsg = encodeURIComponent(`Olá, Vinicius! Acabei de ler a amostra de "${b.title}" no Portal e quero ser avisado(a) quando sair na Amazon!`);
+  const ctaBtn = b.amazonUrlBr
+    ? `<a class="btn-primary btn-sm" href="${esc(b.amazonUrlBr)}" target="_blank" rel="noopener">🛒 Continuar lendo na Amazon / Kindle ↗</a>`
+    : `<a class="btn-primary btn-sm" href="https://wa.me/${SEU_WHATSAPP}?text=${whatsMsg}" target="_blank" rel="noopener">🔔 Quero aviso quando liberar na Amazon</a>`;
+
+  document.getElementById('readerFooterCta').innerHTML = `
+    <span class="muted" style="font-size:0.84rem;">Gostou da amostra? ${b.publishWave}</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${ctaBtn}
+      <button class="btn-ghost btn-sm" onclick="closeModal('sampleReaderModal')">Fechar</button>
+    </div>
+  `;
+  document.getElementById('sampleReaderModal').classList.remove('hidden');
+}
+
+function adjustReaderFont(delta) {
+  READER_FONT_SIZE = Math.max(14, Math.min(26, READER_FONT_SIZE + delta * 2));
+  document.getElementById('readerContent').style.fontSize = READER_FONT_SIZE + 'px';
+}
+function setReaderTheme(theme) {
+  const box = document.getElementById('readerBox');
+  box.classList.remove('reader-dark', 'reader-sepia', 'reader-light');
+  box.classList.add('reader-' + theme);
 }
 
 /* ================= HISTÓRICO & TRILHAS ================= */
@@ -251,6 +461,7 @@ async function boot() {
 
   renderHero();
   renderBibleBanner();
+  renderKdpPromoOnHome();
   renderContinueListening();
   renderBooksCarousel();
   renderCuratedTrails();
@@ -259,6 +470,11 @@ async function boot() {
   renderChips();
   renderUpcoming();
   checkSharedTrailHash();
+
+  // Deep-link support from theology lesson back-buttons (#curso-teologia, #livros-autor, #biblia)
+  if (location.hash === '#curso-teologia') openCourseView();
+  else if (location.hash === '#livros-autor') openKdpView();
+  else if (location.hash === '#biblia') openBibleView();
 
   document.getElementById('searchInput').addEventListener('input', (e) => {
     const q = e.target.value.trim();

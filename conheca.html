@@ -247,17 +247,42 @@
           <p>Siga jornadas temáticas prontas (Ansiedade, Graça, Oração, Família, Liderança) ou monte sua própria trilha misturando capítulos de livros, Bíblia e sermões — e compartilhe via link!</p>
         </div>
         <div class="feat-card">
-          <div class="feat-icon">✅</div>
-          <h3>Histórico &amp; Continuar Ouvindo</h3>
-          <p>O portal marca automaticamente os episódios concluídos e salva exatamente o minuto onde você parou, com opção de exportar/importar seu progresso.</p>
+          <div class="feat-icon">🎓</div>
+          <h3>Curso de Teologia — A Bússola da Fé (6 Idiomas)</h3>
+          <p>41 aulas interativas em 8 módulos (PT · EN · ES · FR · IT · DE) com podcasts em áudio embutidos, baseadas no livro <em>A Bússola da Fé</em> — do zero à teologia sistemática aplicada.</p>
         </div>
         <div class="feat-card">
-          <div class="feat-icon">📅</div>
-          <h3>Estreias Novas 5 Dias por Semana</h3>
-          <p>O acervo cresce automaticamente toda semana sem você precisar procurar nada.</p>
+          <div class="feat-icon">📕</div>
+          <h3>Biblioteca do Autor (6 Livros na Amazon / Kindle)</h3>
+          <p>Acesso às amostras gratuitas (Prefácio + Capítulo 1) dos 6 livros de Vinicius Piratelli, incluindo <em>A Bússola da Fé</em> e a trilogia <em>Sentinelas do Reino</em>.</p>
         </div>
       </div>
     </section>
+
+    <!-- Vitrine dos 6 Livros KDP + Leitor de Amostra Gratuita -->
+    <section class="section" id="livros-amazon">
+      <h2>📕 Livros de Vinicius Piratelli na Amazon &amp; Kindle Unlimited</h2>
+      <p class="sub">
+        <strong>2 livros saindo esta semana</strong> e os outros <strong>4 nas próximas duas semanas</strong>. Clique em qualquer capa para ler gratuitamente o <strong>Prefácio + Capítulo 1</strong>!
+      </p>
+      <div id="conhecaKdpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-bottom:24px;"></div>
+      <div id="conhecaAuthorBox" style="background:var(--surface);border:1px solid rgba(235,185,91,0.35);border-radius:16px;padding:22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;"></div>
+    </section>
+
+    <!-- Modal Leitor de Amostra em conheca.html -->
+    <div id="conhecaReaderModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:780px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;">
+        <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-2);">
+          <div>
+            <strong id="cReaderTitle">Amostra Gratuita</strong>
+            <div id="cReaderSub" style="font-size:0.78rem;color:var(--muted);"></div>
+          </div>
+          <button class="btn btn-ghost" style="padding:6px 12px;" onclick="document.getElementById('conhecaReaderModal').classList.add('hidden')">✕ Fechar</button>
+        </div>
+        <article id="cReaderBody" style="padding:24px 28px;overflow-y:auto;flex:1;font-family:Georgia,serif;font-size:17px;line-height:1.75;"></article>
+        <div id="cReaderFoot" style="padding:12px 20px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
 
     <!-- Grade semanal -->
     <section class="section">
@@ -563,6 +588,37 @@
       }
     }
 
+    let CONHECA_KDP = null;
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+    function mdToHtml(md) {
+      const safe = escHtml(md).replace(/\[\^\d+\]/g, "");
+      const inline = t => t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+      return safe.split(/\r?\n/).map(raw => {
+        const l = raw.trim();
+        if (!l) return "";
+        if (l.startsWith("## ")) return `<h3 style="margin:1.1em 0 0.4em;font-family:'Segoe UI',sans-serif;">${inline(l.slice(3))}</h3>`;
+        if (l.startsWith("# ")) return `<h2 style="margin:1.1em 0 0.4em;color:var(--gold);font-family:'Segoe UI',sans-serif;">${inline(l.slice(2))}</h2>`;
+        return `<p style="margin-bottom:0.95em;">${inline(l)}</p>`;
+      }).join("");
+    }
+    function openConhecaSample(bookId) {
+      const b = CONHECA_KDP?.books?.find(x => x.id === bookId);
+      if (!b) return;
+      document.getElementById("cReaderTitle").textContent = `${b.title} — Amostra Gratuita`;
+      document.getElementById("cReaderSub").textContent = `${b.subtitle} · ${b.publishWave}`;
+      document.getElementById("cReaderBody").innerHTML = mdToHtml(b.sampleExcerptMarkdown);
+      const wMsg = encodeURIComponent(`Olá, Vinicius! Li a amostra de "${b.title}" e quero ser avisado(a) quando sair na Amazon!`);
+      document.getElementById("cReaderFoot").innerHTML = `
+        <span style="font-size:0.82rem;color:var(--muted);">${escHtml(b.publishWave)}</span>
+        ${b.amazonUrlBr
+          ? `<a class="btn btn-gold" style="padding:8px 14px;font-size:0.84rem;" href="${escHtml(b.amazonUrlBr)}" target="_blank">🛒 Ver na Amazon / Kindle ↗</a>`
+          : `<a class="btn btn-gold" style="padding:8px 14px;font-size:0.84rem;" href="https://wa.me/${SEU_WHATSAPP}?text=${wMsg}" target="_blank">🔔 Avise-me na Amazon</a>`
+        }`;
+      document.getElementById("conhecaReaderModal").classList.remove("hidden");
+    }
+
     async function loadLiveStats() {
       try {
         const cat = await fetch("catalogo.json?v=" + Date.now()).then(r => r.json());
@@ -573,6 +629,45 @@
         document.getElementById("stSatSun").textContent = cat.stats.totalSaturdays + cat.stats.totalSundays;
         document.getElementById("authorsPreview").innerHTML = cat.authors.slice(0, 18)
           .map(a => `<span class="preview-chip">${a.name}</span>`).join("");
+
+        if (cat.kdpCatalog?.books?.length) {
+          CONHECA_KDP = cat.kdpCatalog;
+          document.getElementById("conhecaKdpGrid").innerHTML = cat.kdpCatalog.books.map(b => {
+            const isNow = /esta semana/i.test(b.publishWave || "");
+            const price = typeof b.priceBrl === "number" ? `R$ ${b.priceBrl.toFixed(2).replace(".", ",")}` : "";
+            return `
+              <div style="background:var(--surface);border:1px solid ${isNow ? "rgba(235,185,91,0.55)" : "var(--border)"};border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;gap:14px;align-items:flex-start;">
+                  <img src="${escHtml(b.cover)}" alt="${escHtml(b.title)}" onclick="openConhecaSample('${b.id}')" style="width:94px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;cursor:pointer;flex-shrink:0;" />
+                  <div>
+                    <div style="font-size:0.7rem;font-weight:800;color:${isNow ? "#4ade80" : "#93c5fd"};margin-bottom:4px;">${isNow ? "🔥 " : "📅 "}${escHtml(b.publishWave)}</div>
+                    <h3 style="font-size:1.02rem;line-height:1.25;">${escHtml(b.title)}</h3>
+                    <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${escHtml(b.subtitle)}</div>
+                    <div style="font-size:0.8rem;color:var(--gold);font-weight:700;margin-top:6px;">${price} · Kindle Unlimited</div>
+                  </div>
+                </div>
+                <p style="font-size:0.83rem;color:#cbd5e1;line-height:1.5;">${escHtml((b.synopsis || "").slice(0, 220))}...</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+                  <button class="btn btn-gold" style="padding:8px 13px;font-size:0.82rem;flex:1;" onclick="openConhecaSample('${b.id}')">📖 Ler Amostra Grátis</button>
+                  ${b.amazonUrlBr ? `<a class="btn btn-ghost" style="padding:8px 13px;font-size:0.82rem;" href="${escHtml(b.amazonUrlBr)}" target="_blank">🛒 Amazon ↗</a>` : ""}
+                </div>
+              </div>`;
+          }).join("");
+
+          const au = cat.kdpCatalog.author;
+          document.getElementById("conhecaAuthorBox").innerHTML = `
+            ${au.photo ? `<img src="${escHtml(au.photo)}" alt="${escHtml(au.name)}" style="width:116px;height:116px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex-shrink:0;" />` : ""}
+            <div style="flex:1;min-width:220px;">
+              <span class="pill" style="margin-bottom:6px;">✍️ Sobre o Autor</span>
+              <h3 style="font-size:1.3rem;margin-bottom:6px;">${escHtml(au.name)}</h3>
+              <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">${escHtml(au.bioFull || au.bioShort)}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-ghost" style="padding:7px 12px;font-size:0.8rem;" href="${escHtml(au.youtube)}" target="_blank">🔴 YouTube (@iaeteologia) ↗</a>
+                <a class="btn btn-ghost" style="padding:7px 12px;font-size:0.8rem;" href="${escHtml(au.spotify)}" target="_blank">🟢 Spotify ↗</a>
+                <a class="btn btn-ghost" style="padding:7px 12px;font-size:0.8rem;" href="${escHtml(au.instagram)}" target="_blank">📸 Instagram (${escHtml(au.instagramHandle)}) ↗</a>
+              </div>
+            </div>`;
+        }
       } catch { /* fallback static numbers */ }
     }
 
