@@ -3,6 +3,8 @@ let EP_MAP = new Map();
 let CURRENT_EP = null;
 let CURRENT_QUEUE = [];
 let PLAYER_MODE = 'audio';
+let BIBLE_LANG = 'all';
+let BIBLE_TEST = 'ALL';
 
 const STORAGE_HISTORY = 'dt_history_v1';
 const STORAGE_TRAILS = 'dt_my_trails_v1';
@@ -65,6 +67,7 @@ async function boot() {
 
   renderHero();
   renderContinueListening();
+  renderBibleGrid();
   renderBooksCarousel();
   renderCuratedTrails();
   renderEpisodeCarousel('saturdayCarousel', CATALOG.saturdays.slice(0, 35), 'Sábado');
@@ -103,6 +106,7 @@ function renderHero() {
   document.getElementById('heroDesc').textContent =
     `Série completa de ${featured.author} com ${featured.episodeIds.length} episódios disponíveis para ouvir agora no Player Direto, Spotify ou YouTube.`;
   document.getElementById('heroStats').innerHTML = `
+    <span>📖 ${CATALOG.stats.totalBibleEpisodes ? CATALOG.stats.totalBibleEpisodes.toLocaleString('pt-BR') + ' Estudos Bíblicos (PT/EN/ES)' : '66 Livros da Bíblia'}</span>
     <span>📚 ${CATALOG.stats.totalBooks} Livros</span>
     <span>🎧 ${CATALOG.stats.totalEpisodes.toLocaleString('pt-BR')} Episódios</span>
     <span>☀️ ${CATALOG.stats.totalSaturdays} Sábados</span>
@@ -126,6 +130,113 @@ function renderContinueListening() {
   sec.classList.remove('hidden');
   const ids = hist.map(h => h.id).filter(id => EP_MAP.has(id));
   renderEpisodeCarousel('continueCarousel', ids, 'Ouvido');
+}
+
+function setBibleLang(lang, btn) {
+  BIBLE_LANG = lang;
+  document.querySelectorAll('#bibleLangGroup .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBibleGrid();
+}
+
+function setBibleTest(test, btn) {
+  BIBLE_TEST = test;
+  document.querySelectorAll('#bibleTestGroup .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBibleGrid();
+}
+
+function renderBibleGrid() {
+  if (!CATALOG?.bible?.books) return;
+  const st = CATALOG.stats;
+  document.getElementById('bibleStatsLabel').textContent =
+    `🇧🇷 ${st.bibleBooksPt}/66 livros (${st.biblePtTotal} eps) • 🇺🇸 ${st.bibleBooksEn}/66 (${st.bibleEnTotal} eps) • 🇪🇸 ${st.bibleBooksEs}/66 (${st.bibleEsTotal} eps)`;
+
+  const filtered = CATALOG.bible.books.filter(b => {
+    if (BIBLE_TEST !== 'ALL' && b.test !== BIBLE_TEST) return false;
+    if (BIBLE_LANG !== 'all' && (!b.langs[BIBLE_LANG] || b.langs[BIBLE_LANG].length === 0)) return false;
+    return true;
+  });
+
+  document.getElementById('bibleBooksGrid').innerHTML = filtered.map(b => {
+    const title = BIBLE_LANG === 'en' ? b.en : BIBLE_LANG === 'es' ? b.es : b.pt;
+    const defaultOpenLang = BIBLE_LANG !== 'all' ? BIBLE_LANG : (b.langs.pt.length ? 'pt' : b.langs.en.length ? 'en' : 'es');
+    return `
+      <div class="bible-card ${b.test.toLowerCase()}" onclick="openBibleBookModal(${b.order}, '${defaultOpenLang}')">
+        <div>
+          <div class="bible-card-top">
+            <span>#${b.order} • ${b.test}</span>
+            <span>${b.totalChapters} caps</span>
+          </div>
+          <div class="bible-card-title">${esc(title)}</div>
+          <div class="bible-card-group">${esc(b.group)}</div>
+        </div>
+        <div class="lang-pills">
+          <span class="lang-pill ${b.langs.pt.length ? 'has' : ''}">🇧🇷 ${b.langs.pt.length}</span>
+          <span class="lang-pill ${b.langs.en.length ? 'has' : 'queue'}">🇺🇸 ${b.langs.en.length || (b.queued?.en ? '⏳' : '0')}</span>
+          <span class="lang-pill ${b.langs.es.length ? 'has' : 'queue'}">🇪🇸 ${b.langs.es.length || (b.queued?.es ? '⏳' : '0')}</span>
+        </div>
+      </div>`;
+  }).join('') || '<p class="muted">Nenhum livro bíblico disponível nesse filtro.</p>';
+}
+
+function openBibleBookModal(bookOrder, activeLang = 'pt') {
+  const b = CATALOG.bible.books.find(x => x.order === bookOrder);
+  if (!b) return;
+  const hist = getHistory();
+  const ids = b.langs[activeLang] || [];
+  const bookDisplay = activeLang === 'en' ? b.en : activeLang === 'es' ? b.es : b.pt;
+  const queuedCount = b.queued?.[activeLang] || 0;
+
+  const langTabs = [
+    ['pt', `🇧🇷 Português (${b.langs.pt.length})`],
+    ['en', `🇺🇸 English (${b.langs.en.length})`],
+    ['es', `🇪🇸 Español (${b.langs.es.length})`]
+  ].map(([code, label]) =>
+    `<button class="seg-btn ${code === activeLang ? 'active' : ''}" onclick="openBibleBookModal(${bookOrder}, '${code}')">${label}</button>`
+  ).join('');
+
+  const body = `
+    <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+      ${b.image ? `<img src="${esc(b.image)}" style="width:110px;height:110px;border-radius:12px;object-fit:cover" />` : ''}
+      <div style="flex:1; min-width:220px;">
+        <span class="hero-tag" style="margin-bottom:6px">📖 BÍBLIA • ${b.test === 'AT' ? 'ANTIGO TESTAMENTO' : 'NOVO TESTAMENTO'} • ${esc(b.group.toUpperCase())}</span>
+        <h2>${b.order}. ${esc(bookDisplay)}</h2>
+        <p class="muted">${b.pt} / ${b.en} / ${b.es} • ${b.totalChapters} capítulos bíblicos</p>
+        <div class="seg-group" style="margin-top:10px;">${langTabs}</div>
+      </div>
+    </div>
+    ${ids.length ? `
+      <div style="margin-bottom:12px;">
+        <button class="btn-primary btn-sm" onclick="playEpisodeList(${JSON.stringify(ids)}, 0)">▶ Ouvir desde o início (${ids.length} episódios)</button>
+      </div>
+      <div class="ep-list">
+        ${ids.map((id, idx) => {
+          const ep = EP_MAP.get(id);
+          if (!ep) return '';
+          const done = hist[id]?.completed;
+          return `
+            <div class="ep-row">
+              <div class="ep-row-info">
+                <div class="ep-row-title">${done ? '✅ ' : ''}${esc(ep.t)}</div>
+                <div class="ep-row-sub">${esc(ep.bc || '')} ${ep.dur ? '• ' + formatDuration(ep.dur) : ''} • ${ep.dt}</div>
+              </div>
+              <div class="ep-row-actions">
+                <button class="btn-primary btn-sm" onclick="playEpisodeList(${JSON.stringify(ids)}, ${idx})">▶</button>
+                <button class="btn-ghost btn-sm" onclick="promptAddEpisodeToTrail(${ep.id})">+ Trilha</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    ` : `
+      <div style="padding:20px;background:var(--surface-2);border-radius:12px;border:1px solid var(--border);text-align:center;">
+        <p style="font-weight:700;margin-bottom:6px;">⏳ ${activeLang === 'en' ? 'English' : activeLang === 'es' ? 'Español' : 'Português'} em produção automática 24/7</p>
+        <p class="muted">${queuedCount > 0 ? `${queuedCount} capítulos já estão na fila do NotebookLM (fontes Holman + NAA prontas).` : 'Selecione outro idioma acima para ouvir agora.'}</p>
+      </div>
+    `}
+  `;
+  document.getElementById('detailModalBody').innerHTML = body;
+  document.getElementById('detailModal').classList.remove('hidden');
 }
 
 function renderBooksCarousel() {

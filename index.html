@@ -15,6 +15,7 @@
         <span>DIÁLOGOS <strong>TEOLÓGICOS</strong></span>
       </a>
       <nav class="nav-links">
+        <a href="#biblia">📖 Bíblia</a>
         <a href="#livros">Livros</a>
         <a href="#sabado">Sábados</a>
         <a href="#domingo">Domingos</a>
@@ -57,6 +58,30 @@
         <button class="btn-ghost" onclick="openHistoryModal()">Gerenciar histórico</button>
       </div>
       <div class="carousel" id="continueCarousel"></div>
+    </section>
+
+    <!-- Bíblia Livro a Livro (Separada por Idiomas PT / EN / ES) -->
+    <section class="section" id="biblia">
+      <div class="section-head">
+        <div>
+          <h2>📖 Bíblia Livro a Livro (Estudando a Palavra)</h2>
+          <span class="section-sub" id="bibleStatsLabel">Todos os 66 livros organizados capítulo a capítulo em Português, Inglês e Espanhol</span>
+        </div>
+        <div class="bible-controls">
+          <div class="seg-group" id="bibleLangGroup">
+            <button class="seg-btn active" onclick="setBibleLang('all', this)">🌐 Todos</button>
+            <button class="seg-btn" onclick="setBibleLang('pt', this)">🇧🇷 Português</button>
+            <button class="seg-btn" onclick="setBibleLang('en', this)">🇺🇸 English</button>
+            <button class="seg-btn" onclick="setBibleLang('es', this)">🇪🇸 Español</button>
+          </div>
+          <div class="seg-group" id="bibleTestGroup">
+            <button class="seg-btn active" onclick="setBibleTest('ALL', this)">Todos (66)</button>
+            <button class="seg-btn" onclick="setBibleTest('AT', this)">Antigo (39)</button>
+            <button class="seg-btn" onclick="setBibleTest('NT', this)">Novo (27)</button>
+          </div>
+        </div>
+      </div>
+      <div class="bible-grid" id="bibleBooksGrid"></div>
     </section>
 
     <!-- Livros Completos -->
