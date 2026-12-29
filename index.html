@@ -296,8 +296,20 @@
       <!-- Trilhas Curadas -->
       <section class="section" id="trilhas">
         <div class="section-head">
-          <h2>🧭 Trilhas Curadas da Fé</h2>
-          <button class="btn-gold-outline" onclick="openMyTrailsModal()">+ Criar Minha Trilha</button>
+          <div>
+            <h2>🧭 Trilhas Curadas da Fé</h2>
+            <span class="section-sub" id="trailsCountLabel">Jornadas temáticas combinando livros completos, Bíblia, Sábados e Domingos</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="seg-group" id="trailCatGroup">
+              <button class="seg-btn active" onclick="setTrailCat('ALL', this)">Todas</button>
+              <button class="seg-btn" onclick="setTrailCat('Vida Cristã', this)">Vida Cristã</button>
+              <button class="seg-btn" onclick="setTrailCat('Doutrina & Bíblia', this)">Doutrina &amp; Bíblia</button>
+              <button class="seg-btn" onclick="setTrailCat('Família & Prática', this)">Família &amp; Prática</button>
+              <button class="seg-btn" onclick="setTrailCat('Clássicos', this)">Clássicos</button>
+            </div>
+            <button class="btn-gold-outline btn-sm" onclick="openMyTrailsModal()">+ Criar Minha Trilha</button>
+          </div>
         </div>
         <div class="trails-grid" id="curatedTrailsGrid"></div>
       </section>

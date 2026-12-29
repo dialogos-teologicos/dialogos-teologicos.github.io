@@ -683,9 +683,25 @@ function renderEpisodeCarousel(containerId, ids, tag) {
   }).join('');
 }
 
+let TRAIL_CAT = 'ALL';
+function setTrailCat(cat, btn) {
+  TRAIL_CAT = cat;
+  document.querySelectorAll('#trailCatGroup .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCuratedTrails();
+}
+
 function renderCuratedTrails() {
-  document.getElementById('curatedTrailsGrid').innerHTML = CATALOG.curatedTrails.map(t => `
+  const all = CATALOG.curatedTrails || [];
+  const lbl = document.getElementById('trailsCountLabel');
+  if (lbl) lbl.textContent = `${all.length} jornadas temáticas combinando livros completos, Bíblia, Sábados e Domingos`;
+  const list = TRAIL_CAT === 'ALL' ? all : all.filter(t => t.category === TRAIL_CAT);
+  document.getElementById('curatedTrailsGrid').innerHTML = list.map(t => `
     <div class="trail-card" style="border-left-color:${t.accent}" onclick="openTrailModal('${t.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:1.3rem;">${t.icon || '🧭'}</span>
+        ${t.category ? `<span class="lang-pill">${esc(t.category)}</span>` : ''}
+      </div>
       <h3>${esc(t.title)}</h3>
       <p>${esc(t.subtitle)}</p>
       <div class="trail-meta">🎧 ${t.episodeIds.length} episódios selecionados • Ver trilha →</div>
