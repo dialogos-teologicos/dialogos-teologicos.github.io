@@ -524,10 +524,10 @@ function renderHero() {
   document.getElementById('heroBackdrop').style.backgroundImage = `url('${featured.image || ''}')`;
   document.getElementById('heroTitle').textContent = featured.title;
   document.getElementById('heroDesc').textContent =
-    `Série completa de ${featured.author} com ${epCount} ${epCount === 1 ? 'episódio' : 'episódios'} disponíveis para ouvir no Player Direto, Spotify ou YouTube.`;
+    `Conversa em podcast capítulo a capítulo sobre a obra de ${featured.author} (${epCount} ${epCount === 1 ? 'episódio comentando' : 'episódios comentando'} e aplicando cada capítulo no Player Direto, Spotify ou YouTube).`;
   document.getElementById('heroStats').innerHTML = `
     <span>📖 ${CATALOG.stats.totalBibleEpisodes.toLocaleString('pt-BR')} Estudos Bíblicos (PT/EN/ES)</span>
-    <span>📚 ${CATALOG.stats.totalBooks} Livros</span>
+    <span>🎙️ ${CATALOG.stats.totalBooks} Livros em Podcast</span>
     <span>🎧 ${CATALOG.stats.totalEpisodes.toLocaleString('pt-BR')} Episódios</span>
     <span>☀️ ${CATALOG.stats.totalSaturdays} Sábados</span>
     <span>⛪ ${CATALOG.stats.totalSundays} Sermões</span>
@@ -662,7 +662,7 @@ function openBibleBookModal(bookOrder, activeLang = 'pt') {
 }
 
 function renderBooksCarousel() {
-  document.getElementById('booksCountLabel').textContent = `${CATALOG.books.length} séries completas disponíveis`;
+  document.getElementById('booksCountLabel').textContent = `${CATALOG.books.length} livros comentados em formato podcast (conversa capítulo a capítulo)`;
   const hist = getHistory();
   document.getElementById('booksCarousel').innerHTML = CATALOG.books.slice(0, 60).map(b => {
     const doneCount = b.episodeIds.filter(id => hist[id]?.completed).length;
@@ -716,7 +716,7 @@ function setTrailCat(cat, btn) {
 function renderCuratedTrails() {
   const all = CATALOG.curatedTrails || [];
   const lbl = document.getElementById('trailsCountLabel');
-  if (lbl) lbl.textContent = `${all.length} jornadas temáticas combinando livros completos, Bíblia, Sábados e Domingos`;
+  if (lbl) lbl.textContent = `${all.length} jornadas temáticas combinando podcasts de livros, Bíblia, Sábados e Domingos`;
   const target = normCat(TRAIL_CAT);
   const list = TRAIL_CAT === 'ALL' ? all : all.filter(t => normCat(t.category) === target);
   document.getElementById('curatedTrailsGrid').innerHTML = list.map(t => `
@@ -789,9 +789,9 @@ function openBookModal(slug) {
     <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
       <img src="${esc(book.image)}" style="width:120px;height:120px;border-radius:12px;object-fit:cover" />
       <div style="flex:1; min-width:220px;">
-        <span class="hero-tag" style="margin-bottom:6px">LIVRO COMPLETO</span>
+        <span class="hero-tag" style="margin-bottom:6px">PODCAST DE LIVRO • CONVERSA CAPÍTULO A CAPÍTULO</span>
         <h2>${esc(book.title)}</h2>
-        <p class="muted">${esc(book.author)} • ${book.episodeIds.length} episódios</p>
+        <p class="muted">${esc(book.author)} • ${book.episodeIds.length} episódios em formato bate-papo comentando cada capítulo</p>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-primary btn-sm" onclick="playEpisodeList(${JSON.stringify(book.episodeIds)}, 0)">▶ Ouvir do Episódio 1</button>
         </div>

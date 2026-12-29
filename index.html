@@ -6,7 +6,7 @@
   <title>Diálogos Teológicos — Portal Streaming Cristão</title>
   <meta name="description" content="Portal Diálogos Teológicos: A Bíblia inteira em PT/EN/ES, mais de 100 livros cristãos completos, Diálogos de Sábado, Sermões de Domingo e Trilhas." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body class="auth-locked">
 
@@ -20,7 +20,7 @@
 
       <div class="login-header">
         <h2>Portal de Podcasts &amp; Bíblia</h2>
-        <p>Entre com seu usuário e senha para acessar a Bíblia em 3 idiomas, mais de 100 livros completos, trilhas e histórico.</p>
+        <p>Entre com seu usuário e senha para acessar a Bíblia em 3 idiomas, livros cristãos comentados em podcast capítulo a capítulo, trilhas e histórico.</p>
       </div>
 
       <div class="login-tabs" role="tablist">
@@ -103,7 +103,7 @@
           <a href="#curso-teologia" class="nav-course-btn" onclick="openCourseView();closeMobileMenu();return false;">🎓 Curso</a>
           <a href="#livros-autor" class="nav-kdp-btn" onclick="openKdpView();closeMobileMenu();return false;">📕 6 Livros</a>
           <a href="#encontros" onclick="showHomeView();closeMobileMenu();">🎥 Encontros</a>
-          <a href="#livros" onclick="showHomeView();closeMobileMenu();">Áudiolivros</a>
+          <a href="#livros" onclick="showHomeView();closeMobileMenu();">Podcasts de Livros</a>
           <a href="#sabado" onclick="showHomeView();closeMobileMenu();">Sábados</a>
           <a href="#domingo" onclick="showHomeView();closeMobileMenu();">Domingos</a>
           <a href="#trilhas" onclick="showHomeView();closeMobileMenu();">Trilhas</a>
@@ -297,10 +297,10 @@
         <div class="carousel" id="continueCarousel"></div>
       </section>
 
-      <!-- Livros Completos -->
+      <!-- Podcasts de Livros -->
       <section class="section" id="livros">
         <div class="section-head">
-          <h2>📚 Livros Completos (Segundas-feiras)</h2>
+          <h2>🎙️ Podcasts de Livros — Capítulo a Capítulo (Segundas-feiras)</h2>
           <span class="section-sub" id="booksCountLabel"></span>
         </div>
         <div class="carousel" id="booksCarousel"></div>
@@ -311,7 +311,7 @@
         <div class="section-head">
           <div>
             <h2>🧭 Trilhas Curadas da Fé</h2>
-            <span class="section-sub" id="trailsCountLabel">Jornadas temáticas combinando livros completos, Bíblia, Sábados e Domingos</span>
+            <span class="section-sub" id="trailsCountLabel">Jornadas temáticas combinando podcasts de livros, Bíblia, Sábados e Domingos</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <div class="seg-group" id="trailCatGroup">
@@ -396,7 +396,7 @@
       <div class="modal-box">
         <button class="modal-close" onclick="closeModal('myTrailsModal')">✕</button>
         <h2>🧭 Minhas Trilhas Personalizadas</h2>
-        <p class="muted" style="margin:6px 0 16px;">Monte sua própria jornada cruzando capítulos da Bíblia, livros completos, Diálogos de Sábado e Sermões de Domingo — e compartilhe via link!</p>
+        <p class="muted" style="margin:6px 0 16px;">Monte sua própria jornada cruzando capítulos da Bíblia, podcasts de livros, Diálogos de Sábado e Sermões de Domingo — e compartilhe via link!</p>
         <div class="inline-form">
           <input type="text" id="newTrailName" placeholder="Nome da nova trilha (ex: Semana de Oração)" />
           <button class="btn-primary" onclick="createNewTrail()">Criar Trilha</button>
@@ -510,6 +510,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
