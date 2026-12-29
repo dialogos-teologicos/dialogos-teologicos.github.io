@@ -896,6 +896,13 @@ function playEpisodeList(ids, startIndex = 0) {
   document.getElementById('playerTitle').textContent = ep.t;
   document.getElementById('playerSub').textContent = `${ep.b} • ${ep.a}`;
   markHistory(ep, { position: getHistory()[ep.id]?.position || 0 });
+
+  // Auto-select YouTube video mode for YouTube-only videos or Encontros/Palavras with video!
+  const isVideoFirst = Boolean(ep.yt) && (!ep.aud || /encontro\s*-|prega[cç][aã]o|palavra/i.test(ep.t));
+  PLAYER_MODE = isVideoFirst ? 'youtube' : (ep.aud ? 'audio' : (ep.yt ? 'youtube' : 'spotify'));
+  document.getElementById('modeAudioBtn').classList.toggle('active', PLAYER_MODE === 'audio');
+  document.getElementById('modeSpotifyBtn').classList.toggle('active', PLAYER_MODE === 'spotify');
+  document.getElementById('modeYoutubeBtn').classList.toggle('active', PLAYER_MODE === 'youtube');
   renderActivePlayerPane();
 }
 function playNextInQueue() {
