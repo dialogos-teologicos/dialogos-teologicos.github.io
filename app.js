@@ -881,7 +881,78 @@ function runSearch(q) {
   );
   showFilteredEpisodes(`Busca por "${q}"`, hits);
 }
-function filterByAuthor(author) { showFilteredEpisodes(`Autor: ${author}`, CATALOG.episodes.filter(e => e.a === author)); }
+function filterByAuthor(author) {
+  const sec = document.getElementById('searchSection');
+  sec.classList.remove('hidden');
+
+  const authorBooks = (CATALOG.books || []).filter(b => b.author === author);
+  const authorSermons = (CATALOG.sundays || []).map(id => EP_MAP.get(id)).filter(e => e && e.a === author);
+  const liveIds = [...(CATALOG.liveMedia?.encontros || []), ...(CATALOG.liveMedia?.palavras || [])];
+  const authorVideos = liveIds.map(id => EP_MAP.get(id)).filter(e => e && e.a === author);
+
+  const summaryParts = [];
+  if (authorBooks.length) summaryParts.push(`${authorBooks.length} ${authorBooks.length === 1 ? 'podcast de livro' : 'podcasts de livros'}`);
+  if (authorSermons.length) summaryParts.push(`${authorSermons.length} ${authorSermons.length === 1 ? 'sermão' : 'sermões'}`);
+  if (authorVideos.length) summaryParts.push(`${authorVideos.length} ${authorVideos.length === 1 ? 'vídeo' : 'vídeos'}`);
+
+  document.getElementById('searchHeading').textContent = `✍️ ${author} (${summaryParts.join(' · ') || '0 itens'})`;
+
+  const hist = getHistory();
+  const cards = [];
+
+  // 1. Podcast / Book Series cards first (clique abre todos os episódios do livro!)
+  for (const b of authorBooks) {
+    const doneCount = b.episodeIds.filter(id => hist[id]?.completed).length;
+    cards.push(`
+      <div class="card" style="flex:auto" onclick="openBookModal('${b.slug}')">
+        <div class="card-cover-wrap">
+          <img src="${esc(b.image)}" loading="lazy" alt="${esc(b.title)}" />
+          <span class="card-badge">🎙️ ${b.episodeIds.length} EPS</span>
+          ${doneCount > 0 ? `<span class="card-done">✓ ${doneCount}/${b.episodeIds.length}</span>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(b.title)}</div>
+          <div class="card-sub">${esc(b.author)} • Clique para ver episódios</div>
+        </div>
+      </div>
+    `);
+  }
+
+  // 2. Standalone Sermões de Domingo of this preacher (if any)
+  for (const ep of authorSermons) {
+    cards.push(`
+      <div class="card" style="flex:auto" onclick="playEpisodeById(${ep.id})">
+        <div class="card-cover-wrap">
+          <img src="${esc(ep.img)}" loading="lazy" alt="${esc(ep.t)}" />
+          <span class="card-badge">⛪ Sermão • ${formatDuration(ep.dur) || ep.dt}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(ep.t)}</div>
+          <div class="card-sub">${esc(ep.a)} • ${ep.dt}</div>
+        </div>
+      </div>
+    `);
+  }
+
+  // 3. Standalone Videos / Encontros / Palavras of this author (e.g. Vinicius Piratelli)
+  for (const ep of authorVideos) {
+    cards.push(`
+      <div class="card wide-card" style="flex:auto" onclick="playEpisodeById(${ep.id})">
+        <div class="card-cover-wrap">
+          <img src="${esc(ep.img)}" loading="lazy" alt="${esc(ep.t)}" />
+          <span class="card-badge">🎥 Vídeo • ${formatDuration(ep.dur) || ep.dt}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(ep.t)}</div>
+          <div class="card-sub">${esc(ep.a)} • ${ep.dt}</div>
+        </div>
+      </div>
+    `);
+  }
+
+  document.getElementById('searchGrid').innerHTML = cards.join('') || '<p class="muted">Nenhum podcast encontrado para este autor.</p>';
+  sec.scrollIntoView({ behavior: 'smooth' });
+}
 function filterByTheme(theme) { showFilteredEpisodes(`Tema: ${theme}`, CATALOG.episodes.filter(e => e.th.includes(theme))); }
 function resetFilters() {
   document.getElementById('searchInput').value = '';
