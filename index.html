@@ -6,7 +6,7 @@
   <title>Diálogos Teológicos — Portal Streaming Cristão</title>
   <meta name="description" content="Portal Diálogos Teológicos: A Bíblia inteira em PT/EN/ES, mais de 100 livros cristãos completos, Diálogos de Sábado, Sermões de Domingo e Trilhas." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="auth-locked">
 
@@ -181,8 +181,9 @@
             <strong>📖 Baseado no livro "A Bússola da Fé"</strong>
             <p style="margin:6px 0 10px;">Quer ler o livro completo em eBook na Amazon / Kindle Unlimited ou conferir o Prefácio e Capítulo 1 agora?</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-primary btn-sm" onclick="openSampleReader('book_1')">📖 Ler Amostra Grátis</button>
-              <button class="btn-gold-outline btn-sm" onclick="openKdpView()">📕 Ver todos os 6 livros</button>
+              <a class="btn-primary btn-sm" href="https://www.amazon.com.br/dp/B0HY5C6TXC" target="_blank" rel="noopener">🛒 Comprar na Amazon / KU ↗</a>
+              <button class="btn-gold-outline btn-sm" onclick="openSampleReader('book_1')">📖 Ler Amostra Grátis</button>
+              <button class="btn-ghost btn-sm" onclick="openKdpView()">📕 Ver os 6 livros</button>
             </div>
           </div>
         </div>
@@ -198,7 +199,7 @@
             <button class="btn-ghost btn-sm" onclick="showHomeView()" style="margin-bottom:12px;">← Voltar para a Home</button>
             <h1>📕 Biblioteca do Autor — Vinicius Piratelli</h1>
             <p class="muted" style="margin-top:4px;">
-              6 livros em formato digital <strong>Amazon Kindle &amp; Kindle Unlimited</strong> — <strong>2 saindo esta semana</strong> e os outros <strong>4 nas próximas duas semanas</strong>. Leia gratuitamente o Prefácio + Capítulo 1 de cada obra aqui mesmo!
+              6 livros em formato digital <strong>Amazon Kindle &amp; Kindle Unlimited</strong> — <strong>2 já disponíveis hoje na Amazon</strong> (<em>A Bússola da Fé</em> e <em>Escolhidos da Babilônia</em>) e os outros <strong>4 chegando nas próximas duas semanas</strong>. Leia gratuitamente o Prefácio + Capítulo 1 de cada obra aqui mesmo!
             </p>
           </div>
           <div class="bible-guide-box">
@@ -272,15 +273,15 @@
       <section class="section" id="kdpPromoSection">
         <div class="kdp-promo-banner">
           <div class="kdp-promo-text">
-            <span class="hero-tag" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fbbf24;">🔥 LANÇAMENTO AMAZON KINDLE &amp; KINDLE UNLIMITED</span>
-            <h2>Os 6 Livros de Vinicius Piratelli — Leia o Prefácio + Cap. 1 Grátis!</h2>
+            <span class="hero-tag" style="background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.55);color:#86efac;">✅ JÁ DISPONÍVEIS NA AMAZON &amp; KINDLE UNLIMITED</span>
+            <h2>Os 6 Livros de Vinicius Piratelli — 2 Já Liberados na Amazon!</h2>
             <p class="muted">
-              <strong>2 livros saindo esta semana</strong> (<em>A Bússola da Fé</em> e <em>Escolhidos da Babilônia</em>) e os outros <strong>4 nas próximas duas semanas</strong> (Trilogia <em>Sentinelas do Reino</em> + romances cristãos <em>Não Me Faltará</em> e <em>As Coisas que Ficam</em>).
+              <strong>Já à venda e no Kindle Unlimited:</strong> <em>A Bússola da Fé</em> e <em>Escolhidos da Babilônia</em> — e os outros <strong>4 livros</strong> chegam nas próximas duas semanas (Trilogia <em>Sentinelas do Reino</em> + romances cristãos <em>Não Me Faltará</em> e <em>As Coisas que Ficam</em>).
             </p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-              <button class="btn-primary" onclick="openKdpView()">📕 Ver Vitrine dos 6 Livros →</button>
-              <button class="btn-gold-outline" onclick="openSampleReader('book_1')">📖 Ler Amostra: A Bússola da Fé</button>
-              <button class="btn-ghost" onclick="openSampleReader('book_2')">⚔️ Ler Amostra: Escolhidos da Babilônia</button>
+              <a class="btn-primary" href="https://www.amazon.com.br/dp/B0HY5C6TXC" target="_blank" rel="noopener">🛒 A Bússola da Fé na Amazon ↗</a>
+              <a class="btn-gold-outline" href="https://www.amazon.com.br/dp/B0HY4VNW7Z" target="_blank" rel="noopener">⚔️ Escolhidos da Babilônia na Amazon ↗</a>
+              <button class="btn-ghost" onclick="openKdpView()">📕 Ver Vitrine + Amostras Grátis →</button>
             </div>
           </div>
           <div class="kdp-promo-covers" id="kdpPromoCovers"></div>
@@ -509,6 +510,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

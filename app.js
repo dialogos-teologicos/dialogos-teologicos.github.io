@@ -265,19 +265,19 @@ function renderKdpView() {
   const kdp = CATALOG?.kdpCatalog;
   if (!kdp) return;
   document.getElementById('kdpBooksGrid').innerHTML = kdp.books.map(b => {
-    const isThisWeek = /esta semana/i.test(b.publishWave || '');
+    const isPublished = Boolean(b.amazonUrlBr) || /publicado|dispon|venda|esta semana/i.test(b.publishWave || '');
     const priceStr = typeof b.priceBrl === 'number' ? `R$ ${b.priceBrl.toFixed(2).replace('.', ',')}` : '';
     const whatsMsg = encodeURIComponent(`Olá, Vinicius! Quero ser avisado(a) assim que o livro "${b.title}" ficar disponível na Amazon / Kindle!`);
     const amazonBtn = b.amazonUrlBr
-      ? `<a class="btn-primary btn-sm" href="${esc(b.amazonUrlBr)}" target="_blank" rel="noopener">🛒 Comprar / Kindle Unlimited ↗</a>`
+      ? `<a class="btn-primary btn-sm" href="${esc(b.amazonUrlBr)}" target="_blank" rel="noopener">🛒 Comprar na Amazon / KU ↗</a>`
       : `<a class="btn-gold-outline btn-sm" href="https://wa.me/${SEU_WHATSAPP}?text=${whatsMsg}" target="_blank" rel="noopener">🔔 Avise-me na Amazon</a>`;
 
     return `
-      <div class="kdp-card ${isThisWeek ? 'launching' : ''}">
+      <div class="kdp-card ${isPublished ? 'launching' : ''}">
         <div class="kdp-card-top">
           <img class="kdp-book-cover" src="${esc(b.cover)}" alt="${esc(b.title)}" onclick="openSampleReader('${b.id}')" />
           <div style="min-width:0;flex:1;">
-            <span class="kdp-wave-badge ${isThisWeek ? 'now' : 'soon'}">${isThisWeek ? '🔥 ' : '📅 '}${esc(b.publishWave)}</span>
+            <span class="kdp-wave-badge ${isPublished ? 'now' : 'soon'}">${isPublished ? '✅ ' : '📅 '}${esc(b.publishWave)}</span>
             <h3 style="font-size:1.12rem;line-height:1.25;">${esc(b.title)}</h3>
             <div class="muted" style="font-size:0.82rem;margin-top:2px;">${esc(b.subtitle)}</div>
             <div class="kdp-price-row">
