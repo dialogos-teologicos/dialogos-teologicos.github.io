@@ -58,7 +58,23 @@ function saveAuthSession(auth, remember) {
 function unlockPortal(auth) {
   document.body.classList.remove('auth-locked');
   document.getElementById('portalLoginScreen').classList.add('hidden');
-  document.getElementById('userBadge').textContent = `👤 ${auth.studentName || auth.slug || 'Membro'}`;
+  const lbl = `👤 ${auth.studentName || auth.slug || 'Membro'}`;
+  const b1 = document.getElementById('userBadge');
+  const b2 = document.getElementById('userBadgeMobile');
+  if (b1) b1.textContent = lbl;
+  if (b2) b2.textContent = lbl;
+}
+function toggleMobileMenu() {
+  document.getElementById('mainNavLinks')?.classList.toggle('mobile-open');
+}
+function closeMobileMenu() {
+  document.getElementById('mainNavLinks')?.classList.remove('mobile-open');
+}
+function toggleMobileSearch() {
+  const r = document.getElementById('topbarRight');
+  if (!r) return;
+  r.classList.toggle('search-open');
+  if (r.classList.contains('search-open')) document.getElementById('searchInput')?.focus();
 }
 function logoutPortal() {
   sessionStorage.removeItem('dtAuth');
@@ -465,6 +481,7 @@ async function boot() {
   renderContinueListening();
   renderBooksCarousel();
   renderCuratedTrails();
+  renderLiveMediaSection();
   renderEpisodeCarousel('saturdayCarousel', CATALOG.saturdays.slice(0, 35), 'Sábado');
   renderEpisodeCarousel('sundayCarousel', CATALOG.sundays.slice(0, 35), 'Domingo');
   renderChips();
@@ -718,13 +735,36 @@ function renderChips() {
   ).join('');
 }
 
+let LIVE_MEDIA_FILTER = 'all';
+function setLiveMediaFilter(filter, btn) {
+  LIVE_MEDIA_FILTER = filter;
+  document.querySelectorAll('#liveMediaGroup .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderLiveMediaSection();
+}
+function renderLiveMediaSection() {
+  const lm = CATALOG?.liveMedia;
+  const sec = document.getElementById('encontros');
+  if (!lm || (!lm.encontros.length && !lm.palavras.length)) {
+    sec?.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+  const ids = LIVE_MEDIA_FILTER === 'encontros'
+    ? lm.encontros
+    : LIVE_MEDIA_FILTER === 'palavras'
+      ? lm.palavras
+      : [...lm.encontros, ...lm.palavras];
+  renderEpisodeCarousel('liveMediaCarousel', ids, LIVE_MEDIA_FILTER === 'palavras' ? 'Palavra' : 'Encontro');
+}
+
 function renderUpcoming() {
   if (!CATALOG.upcoming || !CATALOG.upcoming.length) return;
   document.getElementById('upcomingSection').classList.remove('hidden');
   document.getElementById('upcomingCarousel').innerHTML = CATALOG.upcoming.map(u => `
     <div class="card">
       <div class="card-cover-wrap">
-        <img src="${esc(u.cover || (CATALOG.books[0]?.image || ''))}" loading="lazy" alt="${esc(u.title)}" />
+        ${u.cover ? `<img src="${esc(u.cover)}" loading="lazy" alt="${esc(u.title)}" />` : `<div style="width:100%;height:100%;display:grid;place-items:center;padding:16px;text-align:center;font-weight:800;background:linear-gradient(135deg,#1b2438,#2d1d2e);color:var(--gold);">${esc(u.title)}</div>`}
         <span class="card-badge">${u.date}</span>
       </div>
       <div class="card-body">

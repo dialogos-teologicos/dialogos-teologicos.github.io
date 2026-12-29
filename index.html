@@ -88,28 +88,40 @@
   <div class="portal-shell">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="logo" href="#" onclick="showHomeView();resetFilters();return false;">
+        <a class="logo" href="#" onclick="showHomeView();resetFilters();closeMobileMenu();return false;">
           <span class="logo-mark">✝</span>
           <span>DIÁLOGOS <strong>TEOLÓGICOS</strong></span>
         </a>
-        <nav class="nav-links">
-          <a href="#" class="nav-bible-btn" onclick="openBibleView();return false;">📖 A BÍBLIA</a>
-          <a href="#curso-teologia" class="nav-course-btn" onclick="openCourseView();return false;">🎓 Curso de Teologia</a>
-          <a href="#livros-autor" class="nav-kdp-btn" onclick="openKdpView();return false;">📕 Livros na Amazon</a>
-          <a href="#livros" onclick="showHomeView()">Áudiolivros</a>
-          <a href="#sabado" onclick="showHomeView()">Sábados</a>
-          <a href="#domingo" onclick="showHomeView()">Domingos</a>
-          <a href="#trilhas" onclick="showHomeView()">Trilhas</a>
-          <a href="#" onclick="openMyTrailsModal();return false;">Minhas Trilhas <span class="count-pill" id="myTrailsBadge">0</span></a>
-          <a href="#" onclick="openHistoryModal();return false;">Histórico</a>
-          <a href="#" class="nav-pix-btn" onclick="openPixModal();return false;">💚 Pix</a>
+
+        <div class="mobile-controls">
+          <button type="button" class="icon-btn" onclick="toggleMobileSearch()" aria-label="Buscar">🔍</button>
+          <button type="button" class="icon-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menu">☰ Menu</button>
+        </div>
+
+        <nav class="nav-links" id="mainNavLinks">
+          <a href="#" class="nav-bible-btn" onclick="openBibleView();closeMobileMenu();return false;">📖 A BÍBLIA</a>
+          <a href="#curso-teologia" class="nav-course-btn" onclick="openCourseView();closeMobileMenu();return false;">🎓 Curso</a>
+          <a href="#livros-autor" class="nav-kdp-btn" onclick="openKdpView();closeMobileMenu();return false;">📕 6 Livros</a>
+          <a href="#encontros" onclick="showHomeView();closeMobileMenu();">🎥 Encontros</a>
+          <a href="#livros" onclick="showHomeView();closeMobileMenu();">Áudiolivros</a>
+          <a href="#sabado" onclick="showHomeView();closeMobileMenu();">Sábados</a>
+          <a href="#domingo" onclick="showHomeView();closeMobileMenu();">Domingos</a>
+          <a href="#trilhas" onclick="showHomeView();closeMobileMenu();">Trilhas</a>
+          <a href="#" onclick="openMyTrailsModal();closeMobileMenu();return false;">Minhas Trilhas <span class="count-pill" id="myTrailsBadge">0</span></a>
+          <a href="#" onclick="openHistoryModal();closeMobileMenu();return false;">Histórico</a>
+          <a href="#" class="nav-pix-btn" onclick="openPixModal();closeMobileMenu();return false;">💚 Pix</a>
+          <div class="mobile-user-row">
+            <span class="user-pill" id="userBadgeMobile">👤 Membro</span>
+            <button class="btn-ghost btn-sm" onclick="logoutPortal()">Sair</button>
+          </div>
         </nav>
-        <div class="topbar-right">
-          <div class="search-wrap">
+
+        <div class="topbar-right" id="topbarRight">
+          <div class="search-wrap" id="searchWrap">
             <input id="searchInput" type="search" placeholder="Buscar livros, autores, temas..." autocomplete="off" />
           </div>
-          <span class="user-pill" id="userBadge">👤 Membro</span>
-          <button class="btn-ghost btn-sm" onclick="logoutPortal()" title="Sair da conta">Sair</button>
+          <span class="user-pill desktop-only" id="userBadge">👤 Membro</span>
+          <button class="btn-ghost btn-sm desktop-only" onclick="logoutPortal()" title="Sair da conta">Sair</button>
         </div>
       </div>
     </header>
@@ -314,6 +326,22 @@
         <div class="trails-grid" id="curatedTrailsGrid"></div>
       </section>
 
+      <!-- Encontros Online & Palavras (com Vinicius Piratelli) -->
+      <section class="section hidden" id="encontros">
+        <div class="section-head">
+          <div>
+            <h2>🎥 Encontros Online &amp; Palavras (Vinicius Piratelli)</h2>
+            <span class="section-sub">Estudos gravados ao vivo e pregações em vídeo/áudio</span>
+          </div>
+          <div class="seg-group" id="liveMediaGroup">
+            <button class="seg-btn active" onclick="setLiveMediaFilter('all', this)">Todos</button>
+            <button class="seg-btn" onclick="setLiveMediaFilter('encontros', this)">🎥 Encontros Online</button>
+            <button class="seg-btn" onclick="setLiveMediaFilter('palavras', this)">🎤 Palavras &amp; Pregações</button>
+          </div>
+        </div>
+        <div class="carousel" id="liveMediaCarousel"></div>
+      </section>
+
       <!-- Diálogos de Sábado -->
       <section class="section" id="sabado">
         <div class="section-head">
@@ -376,21 +404,16 @@
       </div>
     </div>
 
-    <!-- Modal Histórico -->
+    <!-- Modal Histórico (Simples e Amigável) -->
     <div class="modal-backdrop hidden" id="historyModal" onclick="if(event.target===this)closeModal('historyModal')">
       <div class="modal-box">
         <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
-        <h2>🕒 Histórico de Episódios Ouvidos</h2>
-        <p class="muted" style="margin:6px 0 14px;">Salvo automaticamente neste navegador. Exporte ou importe seu progresso em JSON para sincronizar entre celular e computador.</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-          <button class="btn-gold-outline" onclick="exportHistory()">⬇️ Exportar Histórico (.json)</button>
-          <label class="btn-ghost" style="cursor:pointer;">
-            ⬆️ Importar Histórico (.json)
-            <input type="file" accept=".json" style="display:none" onchange="importHistory(event)" />
-          </label>
-          <button class="btn-ghost" onclick="clearHistory()">🗑️ Limpar</button>
-        </div>
+        <h2>🕒 Seu Histórico de Episódios</h2>
+        <p class="muted" style="margin:6px 0 14px;">Salvo automaticamente neste aparelho para você continuar exatamente de onde parou.</p>
         <div id="historyList"></div>
+        <div style="margin-top:16px;text-align:right;">
+          <button class="btn-ghost btn-sm" onclick="clearHistory()">🗑️ Limpar histórico</button>
+        </div>
       </div>
     </div>
 
