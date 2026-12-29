@@ -65,12 +65,14 @@ function unlockPortal(auth) {
   if (b2) b2.textContent = lbl;
 }
 function toggleMobileMenu() {
+  document.getElementById('topbarRight')?.classList.remove('search-open');
   document.getElementById('mainNavLinks')?.classList.toggle('mobile-open');
 }
 function closeMobileMenu() {
   document.getElementById('mainNavLinks')?.classList.remove('mobile-open');
 }
 function toggleMobileSearch() {
+  document.getElementById('mainNavLinks')?.classList.remove('mobile-open');
   const r = document.getElementById('topbarRight');
   if (!r) return;
   r.classList.toggle('search-open');
