@@ -309,8 +309,10 @@ button, .btn-ghost, .btn-gold-outline, .btn-primary {
   overflow: hidden; cursor: pointer; transition: transform .18s, border-color .18s;
   display: flex; flex-direction: column;
 }
+.card.wide-card { flex: 0 0 312px; }
 .card:hover { transform: translateY(-4px); border-color: rgba(235,185,91,0.55); }
 .card-cover-wrap { position: relative; aspect-ratio: 1/1; background: #1c2233; overflow: hidden; }
+.card.wide-card .card-cover-wrap { aspect-ratio: 16/9; }
 .card-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-badge {
   position: absolute; top: 8px; left: 8px; background: rgba(8,9,13,0.84);

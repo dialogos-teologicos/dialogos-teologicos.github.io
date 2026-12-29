@@ -681,14 +681,14 @@ function renderBooksCarousel() {
   }).join('');
 }
 
-function renderEpisodeCarousel(containerId, ids, tag) {
+function renderEpisodeCarousel(containerId, ids, tag, { wide = false } = {}) {
   const hist = getHistory();
   document.getElementById(containerId).innerHTML = ids.map(id => {
     const ep = EP_MAP.get(id);
     if (!ep) return '';
     const done = hist[ep.id]?.completed;
     return `
-      <div class="card" onclick="playEpisodeById(${ep.id})">
+      <div class="card ${wide ? 'wide-card' : ''}" onclick="playEpisodeById(${ep.id})">
         <div class="card-cover-wrap">
           <img src="${esc(ep.img)}" loading="lazy" alt="${esc(ep.t)}" />
           <span class="card-badge">${esc(tag)} • ${formatDuration(ep.dur) || ep.dt}</span>
@@ -703,6 +703,9 @@ function renderEpisodeCarousel(containerId, ids, tag) {
 }
 
 let TRAIL_CAT = 'ALL';
+function normCat(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 function setTrailCat(cat, btn) {
   TRAIL_CAT = cat;
   document.querySelectorAll('#trailCatGroup .seg-btn').forEach(b => b.classList.remove('active'));
@@ -714,7 +717,8 @@ function renderCuratedTrails() {
   const all = CATALOG.curatedTrails || [];
   const lbl = document.getElementById('trailsCountLabel');
   if (lbl) lbl.textContent = `${all.length} jornadas temáticas combinando livros completos, Bíblia, Sábados e Domingos`;
-  const list = TRAIL_CAT === 'ALL' ? all : all.filter(t => t.category === TRAIL_CAT);
+  const target = normCat(TRAIL_CAT);
+  const list = TRAIL_CAT === 'ALL' ? all : all.filter(t => normCat(t.category) === target);
   document.getElementById('curatedTrailsGrid').innerHTML = list.map(t => `
     <div class="trail-card" style="border-left-color:${t.accent}" onclick="openTrailModal('${t.id}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
@@ -725,12 +729,12 @@ function renderCuratedTrails() {
       <p>${esc(t.subtitle)}</p>
       <div class="trail-meta">🎧 ${t.episodeIds.length} episódios selecionados • Ver trilha →</div>
     </div>
-  `).join('');
+  `).join('') || '<p class="muted">Nenhuma trilha nesta categoria.</p>';
 }
 
 function renderChips() {
   document.getElementById('authorsChips').innerHTML = CATALOG.authors.map(a =>
-    `<button class="chip" onclick="filterByAuthor('${esc(a.name).replace(/'/g, "\\'")}')">${esc(a.name)}<span>${a.count}</span></button>`
+    `<button class="chip" onclick="filterByAuthor('${esc(a.name).replace(/'/g, "\\'")}')">${esc(a.name)}<span>${esc(a.label || a.count)}</span></button>`
   ).join('');
   document.getElementById('themesChips').innerHTML = CATALOG.themes.map(t =>
     `<button class="chip" onclick="filterByTheme('${esc(t.name).replace(/'/g, "\\'")}')">${esc(t.name)}<span>${t.count}</span></button>`
@@ -757,7 +761,7 @@ function renderLiveMediaSection() {
     : LIVE_MEDIA_FILTER === 'palavras'
       ? lm.palavras
       : [...lm.encontros, ...lm.palavras];
-  renderEpisodeCarousel('liveMediaCarousel', ids, LIVE_MEDIA_FILTER === 'palavras' ? 'Palavra' : 'Encontro');
+  renderEpisodeCarousel('liveMediaCarousel', ids, LIVE_MEDIA_FILTER === 'palavras' ? 'Palavra' : 'Encontro', { wide: true });
 }
 
 function renderUpcoming() {
