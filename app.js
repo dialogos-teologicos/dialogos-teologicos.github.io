@@ -1,3 +1,11 @@
+const API_URL = "https://script.google.com/macros/s/AKfycbwcbwtCsgXrkeUnGDmg-jDXGK9CSeqbb8sguPPYMl0mtrLi6LiylIKaUA1ilvuDe3qJVA/exec";
+const PIX_CONFIG = {
+  chave: "ed80cc6d-3ae0-4d3d-afe8-3bd495980ffb",
+  titular: "Vinícius Piratelli",
+  cidade: "Tremembé/SP",
+  descricao: "Apoio Dialogos Teologicos"
+};
+
 let CATALOG = null;
 let EP_MAP = new Map();
 let CURRENT_EP = null;
@@ -5,18 +13,147 @@ let CURRENT_QUEUE = [];
 let PLAYER_MODE = 'audio';
 let BIBLE_LANG = 'all';
 let BIBLE_TEST = 'ALL';
+let MODAL_PIX_AMOUNT = 30;
+let MODAL_PIX_CODE = '';
 
 const STORAGE_HISTORY = 'dt_history_v1';
 const STORAGE_TRAILS = 'dt_my_trails_v1';
 
 function toast(msg) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
 }
 
+/* ================= AUTENTICAÇÃO (MESMO BACKEND APPS SCRIPT) ================= */
+function normalizeSlug(str) {
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function updateQuickSlug(val) {
+  const s = normalizeSlug(val);
+  document.getElementById('qSlugHint').textContent = s ? `Seu login será: ${s}` : 'Seu login será: —';
+}
+function switchAuthTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+}
+function getSavedAuth() {
+  try {
+    return JSON.parse(sessionStorage.getItem('dtAuth') || localStorage.getItem('dtAuthPersistent') || 'null');
+  } catch { return null; }
+}
+function saveAuthSession(auth, remember) {
+  sessionStorage.setItem('dtAuth', JSON.stringify(auth));
+  if (remember) localStorage.setItem('dtAuthPersistent', JSON.stringify(auth));
+  else localStorage.removeItem('dtAuthPersistent');
+}
+function unlockPortal(auth) {
+  document.body.classList.remove('auth-locked');
+  document.getElementById('portalLoginScreen').classList.add('hidden');
+  document.getElementById('userBadge').textContent = `👤 ${auth.studentName || auth.slug || 'Membro'}`;
+}
+function logoutPortal() {
+  sessionStorage.removeItem('dtAuth');
+  localStorage.removeItem('dtAuthPersistent');
+  document.body.classList.add('auth-locked');
+  document.getElementById('portalLoginScreen').classList.remove('hidden');
+}
+
+async function handlePortalLogin(event) {
+  event.preventDefault();
+  const slug = normalizeSlug(document.getElementById('loginUser').value.trim());
+  const pass = document.getElementById('loginPass').value.trim();
+  const remember = document.getElementById('rememberLogin').checked;
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginSubmitBtn');
+
+  errEl.textContent = '';
+  if (!slug || !pass) { errEl.textContent = 'Preencha usuário e senha.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Verificando...';
+  try {
+    const res = await fetch(`${API_URL}?slug=${encodeURIComponent(slug)}&pass=${encodeURIComponent(pass)}&t=${Date.now()}`);
+    const result = await res.json();
+    if (result && result.ok) {
+      const auth = {
+        slug,
+        pass,
+        studentName: result.data?.studentName || slug,
+        role: result.role || 'member',
+        loginAt: Date.now()
+      };
+      saveAuthSession(auth, remember);
+      unlockPortal(auth);
+      toast(`Bem-vindo(a), ${auth.studentName}!`);
+    } else {
+      errEl.textContent = result?.error || 'Usuário ou senha incorretos.';
+    }
+  } catch {
+    errEl.textContent = 'Erro de conexão com o servidor. Tente novamente.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar no Portal →';
+  }
+}
+
+async function handleQuickRegister(event) {
+  event.preventDefault();
+  const name = document.getElementById('qRegName').value.trim();
+  const slug = normalizeSlug(document.getElementById('qRegUser').value.trim());
+  const contact = document.getElementById('qRegContact').value.trim();
+  const pass = document.getElementById('qRegPass').value.trim();
+  const errEl = document.getElementById('registerError');
+  const btn = document.getElementById('registerSubmitBtn');
+
+  errEl.textContent = '';
+  if (name.length < 2) { errEl.textContent = 'Informe seu nome.'; return; }
+  if (slug.length < 3) { errEl.textContent = 'Usuário precisa de pelo menos 3 caracteres.'; return; }
+  if (pass.length < 4) { errEl.textContent = 'Senha precisa de pelo menos 4 caracteres.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Criando conta...';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'register_member', slug, name, contact, pass })
+    });
+    const result = await res.json();
+    if (result && result.ok) {
+      const auth = { slug, pass, studentName: result.studentName || name, role: 'member', loginAt: Date.now() };
+      saveAuthSession(auth, true);
+      unlockPortal(auth);
+      toast(`Conta criada! Bem-vindo(a), ${auth.studentName}!`);
+    } else {
+      errEl.textContent = result?.error || 'Este usuário já existe. Escolha outro.';
+    }
+  } catch {
+    errEl.textContent = 'Erro ao conectar com o servidor.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Criar conta gratuita e entrar';
+  }
+}
+
+/* ================= VISÕES: HOME vs A BÍBLIA ================= */
+function openBibleView() {
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('bibleView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderBibleGrid();
+}
+function showHomeView() {
+  document.getElementById('bibleView').classList.add('hidden');
+  document.getElementById('homeView').classList.remove('hidden');
+}
+
+/* ================= HISTÓRICO & TRILHAS ================= */
 function getHistory() {
   try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '{}'); } catch { return {}; }
 }
@@ -36,7 +173,6 @@ function markHistory(ep, { position = 0, completed = false } = {}) {
   };
   saveHistory(hist);
 }
-
 function getMyTrails() {
   try { return JSON.parse(localStorage.getItem(STORAGE_TRAILS) || '[]'); } catch { return []; }
 }
@@ -44,19 +180,67 @@ function saveMyTrails(trails) {
   localStorage.setItem(STORAGE_TRAILS, JSON.stringify(trails));
   document.getElementById('myTrailsBadge').textContent = trails.length;
 }
-
 function formatDuration(sec) {
   if (!sec) return '';
   const m = Math.floor(sec / 60);
   const h = Math.floor(m / 60);
   return h > 0 ? `${h}h ${m % 60}m` : `${m} min`;
 }
-
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
+/* ================= PIX MODAL ================= */
+function stripPix(str, max) {
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, '').trim().slice(0, max);
+}
+function emvField(id, v) { const s = String(v); return id + String(s.length).padStart(2, '0') + s; }
+function crc16(p) {
+  let c = 0xFFFF;
+  for (let i = 0; i < p.length; i++) {
+    c ^= p.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) { c = (c & 0x8000) ? ((c << 1) ^ 0x1021) : (c << 1); c &= 0xFFFF; }
+  }
+  return c.toString(16).toUpperCase().padStart(4, '0');
+}
+function buildPixCode(amount) {
+  const mai = emvField('26', emvField('00', 'br.gov.bcb.pix') + emvField('01', PIX_CONFIG.chave) + emvField('02', stripPix(PIX_CONFIG.descricao, 35)));
+  let p = emvField('00', '01') + mai + emvField('52', '0000') + emvField('53', '986');
+  if (typeof amount === 'number' && amount > 0) p += emvField('54', amount.toFixed(2));
+  p += emvField('58', 'BR') + emvField('59', stripPix(PIX_CONFIG.titular, 25)) + emvField('60', stripPix(PIX_CONFIG.cidade, 15))
+    + emvField('62', emvField('05', '***')) + '6304';
+  return p + crc16(p);
+}
+function openPixModal() {
+  document.getElementById('pixModal').classList.remove('hidden');
+  renderModalPix();
+}
+function setModalPixAmount(amount, btn) {
+  MODAL_PIX_AMOUNT = amount;
+  document.querySelectorAll('.pix-amt').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderModalPix();
+}
+function renderModalPix() {
+  MODAL_PIX_CODE = buildPixCode(MODAL_PIX_AMOUNT);
+  const canvas = document.getElementById('modalPixQrCanvas');
+  canvas.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(canvas, { text: MODAL_PIX_CODE, width: 168, height: 168, colorDark: '#111111', colorLight: '#FFFFFF' });
+  }
+  document.getElementById('modalPixQrCaption').textContent = MODAL_PIX_AMOUNT
+    ? `QR Code Pix · R$ ${MODAL_PIX_AMOUNT.toFixed(2).replace('.', ',')}`
+    : 'QR Code Pix · Valor livre no banco';
+}
+function copyModalPixCode() {
+  navigator.clipboard?.writeText(MODAL_PIX_CODE).then(() => toast('Pix Copia e Cola copiado!'));
+}
+
+/* ================= BOOT DO CATÁLOGO ================= */
 async function boot() {
+  const saved = getSavedAuth();
+  if (saved) unlockPortal(saved);
+
   const res = await fetch('catalogo.json?v=' + Date.now());
   CATALOG = await res.json();
   EP_MAP = new Map(CATALOG.episodes.map(e => [e.id, e]));
@@ -66,8 +250,8 @@ async function boot() {
   document.getElementById('myTrailsBadge').textContent = getMyTrails().length;
 
   renderHero();
+  renderBibleBanner();
   renderContinueListening();
-  renderBibleGrid();
   renderBooksCarousel();
   renderCuratedTrails();
   renderEpisodeCarousel('saturdayCarousel', CATALOG.saturdays.slice(0, 35), 'Sábado');
@@ -78,7 +262,7 @@ async function boot() {
 
   document.getElementById('searchInput').addEventListener('input', (e) => {
     const q = e.target.value.trim();
-    if (q.length >= 2) runSearch(q);
+    if (q.length >= 2) { showHomeView(); runSearch(q); }
     else resetFilters();
   });
 
@@ -101,12 +285,13 @@ async function boot() {
 function renderHero() {
   const featured = CATALOG.books.find(b => b.slug === CATALOG.featuredBookSlug) || CATALOG.books[0];
   if (!featured) return;
+  const epCount = featured.episodeIds.length;
   document.getElementById('heroBackdrop').style.backgroundImage = `url('${featured.image || ''}')`;
   document.getElementById('heroTitle').textContent = featured.title;
   document.getElementById('heroDesc').textContent =
-    `Série completa de ${featured.author} com ${featured.episodeIds.length} episódios disponíveis para ouvir agora no Player Direto, Spotify ou YouTube.`;
+    `Série completa de ${featured.author} com ${epCount} ${epCount === 1 ? 'episódio' : 'episódios'} disponíveis para ouvir no Player Direto, Spotify ou YouTube.`;
   document.getElementById('heroStats').innerHTML = `
-    <span>📖 ${CATALOG.stats.totalBibleEpisodes ? CATALOG.stats.totalBibleEpisodes.toLocaleString('pt-BR') + ' Estudos Bíblicos (PT/EN/ES)' : '66 Livros da Bíblia'}</span>
+    <span>📖 ${CATALOG.stats.totalBibleEpisodes.toLocaleString('pt-BR')} Estudos Bíblicos (PT/EN/ES)</span>
     <span>📚 ${CATALOG.stats.totalBooks} Livros</span>
     <span>🎧 ${CATALOG.stats.totalEpisodes.toLocaleString('pt-BR')} Episódios</span>
     <span>☀️ ${CATALOG.stats.totalSaturdays} Sábados</span>
@@ -114,19 +299,21 @@ function renderHero() {
   `;
   document.getElementById('heroActions').innerHTML = `
     <button class="btn-primary" onclick="playEpisodeList(${JSON.stringify(featured.episodeIds)}, 0)">▶ Ouvir Episódio 1</button>
-    <button class="btn-gold-outline" onclick="openBookModal('${featured.slug}')">📋 Ver todos os ${featured.episodeIds.length} capítulos</button>
-    <a class="btn-ghost" href="${CATALOG.show.spotifyShowUrl}" target="_blank" rel="noopener">Spotify ↗</a>
-    <a class="btn-ghost" href="${CATALOG.show.youtubeChannelUrl}" target="_blank" rel="noopener">YouTube ↗</a>
+    <button class="btn-gold-outline" onclick="openBookModal('${featured.slug}')">📋 Ver todos os ${epCount} capítulos</button>
+    <button class="btn-ghost" onclick="openBibleView()">📖 Abrir A BÍBLIA</button>
   `;
+}
+
+function renderBibleBanner() {
+  const st = CATALOG.stats;
+  document.getElementById('bibleBannerSub').textContent =
+    `66 livros organizados capítulo a capítulo: 🇧🇷 ${st.bibleBooksPt}/66 em Português (${st.biblePtTotal} eps) • 🇺🇸 ${st.bibleBooksEn}/66 em English (${st.bibleEnTotal} eps) • 🇪🇸 ${st.bibleBooksEs}/66 em Español (${st.bibleEsTotal} eps).`;
 }
 
 function renderContinueListening() {
   const hist = Object.values(getHistory()).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 15);
   const sec = document.getElementById('continueSection');
-  if (!hist.length || !EP_MAP.size) {
-    sec.classList.add('hidden');
-    return;
-  }
+  if (!hist.length || !EP_MAP.size) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
   const ids = hist.map(h => h.id).filter(id => EP_MAP.has(id));
   renderEpisodeCarousel('continueCarousel', ids, 'Ouvido');
@@ -138,7 +325,6 @@ function setBibleLang(lang, btn) {
   if (btn) btn.classList.add('active');
   renderBibleGrid();
 }
-
 function setBibleTest(test, btn) {
   BIBLE_TEST = test;
   document.querySelectorAll('#bibleTestGroup .seg-btn').forEach(b => b.classList.remove('active'));
@@ -152,9 +338,11 @@ function renderBibleGrid() {
   document.getElementById('bibleStatsLabel').textContent =
     `🇧🇷 ${st.bibleBooksPt}/66 livros (${st.biblePtTotal} eps) • 🇺🇸 ${st.bibleBooksEn}/66 (${st.bibleEnTotal} eps) • 🇪🇸 ${st.bibleBooksEs}/66 (${st.bibleEsTotal} eps)`;
 
+  const q = (document.getElementById('bibleSearchInput')?.value || '').trim().toLowerCase();
   const filtered = CATALOG.bible.books.filter(b => {
     if (BIBLE_TEST !== 'ALL' && b.test !== BIBLE_TEST) return false;
     if (BIBLE_LANG !== 'all' && (!b.langs[BIBLE_LANG] || b.langs[BIBLE_LANG].length === 0)) return false;
+    if (q && !`${b.pt} ${b.en} ${b.es} ${b.group}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -177,7 +365,7 @@ function renderBibleGrid() {
           <span class="lang-pill ${b.langs.es.length ? 'has' : 'queue'}">🇪🇸 ${b.langs.es.length || (b.queued?.es ? '⏳' : '0')}</span>
         </div>
       </div>`;
-  }).join('') || '<p class="muted">Nenhum livro bíblico disponível nesse filtro.</p>';
+  }).join('') || '<p class="muted">Nenhum livro bíblico encontrado nesse filtro.</p>';
 }
 
 function openBibleBookModal(bookOrder, activeLang = 'pt') {
@@ -196,11 +384,11 @@ function openBibleBookModal(bookOrder, activeLang = 'pt') {
     `<button class="seg-btn ${code === activeLang ? 'active' : ''}" onclick="openBibleBookModal(${bookOrder}, '${code}')">${label}</button>`
   ).join('');
 
-  const body = `
+  document.getElementById('detailModalBody').innerHTML = `
     <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
       ${b.image ? `<img src="${esc(b.image)}" style="width:110px;height:110px;border-radius:12px;object-fit:cover" />` : ''}
       <div style="flex:1; min-width:220px;">
-        <span class="hero-tag" style="margin-bottom:6px">📖 BÍBLIA • ${b.test === 'AT' ? 'ANTIGO TESTAMENTO' : 'NOVO TESTAMENTO'} • ${esc(b.group.toUpperCase())}</span>
+        <span class="hero-tag" style="margin-bottom:6px">📖 A BÍBLIA • ${b.test === 'AT' ? 'ANTIGO TESTAMENTO' : 'NOVO TESTAMENTO'} • ${esc(b.group.toUpperCase())}</span>
         <h2>${b.order}. ${esc(bookDisplay)}</h2>
         <p class="muted">${b.pt} / ${b.en} / ${b.es} • ${b.totalChapters} capítulos bíblicos</p>
         <div class="seg-group" style="margin-top:10px;">${langTabs}</div>
@@ -230,12 +418,11 @@ function openBibleBookModal(bookOrder, activeLang = 'pt') {
       </div>
     ` : `
       <div style="padding:20px;background:var(--surface-2);border-radius:12px;border:1px solid var(--border);text-align:center;">
-        <p style="font-weight:700;margin-bottom:6px;">⏳ ${activeLang === 'en' ? 'English' : activeLang === 'es' ? 'Español' : 'Português'} em produção automática 24/7</p>
-        <p class="muted">${queuedCount > 0 ? `${queuedCount} capítulos já estão na fila do NotebookLM (fontes Holman + NAA prontas).` : 'Selecione outro idioma acima para ouvir agora.'}</p>
+        <p style="font-weight:700;margin-bottom:6px;">⏳ ${activeLang === 'en' ? 'English (Quartas-feiras)' : activeLang === 'es' ? 'Español (Quintas-feiras)' : 'Português'} em produção automática 24/7</p>
+        <p class="muted">${queuedCount > 0 ? `${queuedCount} capítulos já estão na fila automática.` : 'Selecione outro idioma acima para ouvir agora.'}</p>
       </div>
     `}
   `;
-  document.getElementById('detailModalBody').innerHTML = body;
   document.getElementById('detailModal').classList.remove('hidden');
 }
 
@@ -294,7 +481,6 @@ function renderChips() {
   document.getElementById('authorsChips').innerHTML = CATALOG.authors.map(a =>
     `<button class="chip" onclick="filterByAuthor('${esc(a.name).replace(/'/g, "\\'")}')">${esc(a.name)}<span>${a.count}</span></button>`
   ).join('');
-
   document.getElementById('themesChips').innerHTML = CATALOG.themes.map(t =>
     `<button class="chip" onclick="filterByTheme('${esc(t.name).replace(/'/g, "\\'")}')">${esc(t.name)}<span>${t.count}</span></button>`
   ).join('');
@@ -321,7 +507,7 @@ function openBookModal(slug) {
   const book = CATALOG.books.find(b => b.slug === slug);
   if (!book) return;
   const hist = getHistory();
-  const body = `
+  document.getElementById('detailModalBody').innerHTML = `
     <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
       <img src="${esc(book.image)}" style="width:120px;height:120px;border-radius:12px;object-fit:cover" />
       <div style="flex:1; min-width:220px;">
@@ -352,7 +538,6 @@ function openBookModal(slug) {
       }).join('')}
     </div>
   `;
-  document.getElementById('detailModalBody').innerHTML = body;
   document.getElementById('detailModal').classList.remove('hidden');
 }
 
@@ -361,7 +546,7 @@ function openTrailModal(trailId, customTrailObj = null) {
   if (!trail) return;
   const hist = getHistory();
   const shareUrl = buildShareableTrailUrl(trail.title, trail.episodeIds);
-  const body = `
+  document.getElementById('detailModalBody').innerHTML = `
     <span class="hero-tag">🧭 TRILHA DE ESTUDO</span>
     <h2 style="margin-top:6px;">${esc(trail.title)}</h2>
     <p class="muted" style="margin:6px 0 14px;">${esc(trail.subtitle || 'Jornada personalizada cruzando episódios do acervo.')}</p>
@@ -387,15 +572,11 @@ function openTrailModal(trailId, customTrailObj = null) {
       }).join('')}
     </div>
   `;
-  document.getElementById('detailModalBody').innerHTML = body;
   document.getElementById('detailModal').classList.remove('hidden');
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.add('hidden');
-}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-/* Search & Filters */
 function showFilteredEpisodes(heading, eps) {
   const sec = document.getElementById('searchSection');
   sec.classList.remove('hidden');
@@ -422,21 +603,15 @@ function runSearch(q) {
   );
   showFilteredEpisodes(`Busca por "${q}"`, hits);
 }
-function filterByAuthor(author) {
-  showFilteredEpisodes(`Autor: ${author}`, CATALOG.episodes.filter(e => e.a === author));
-}
-function filterByTheme(theme) {
-  showFilteredEpisodes(`Tema: ${theme}`, CATALOG.episodes.filter(e => e.th.includes(theme)));
-}
+function filterByAuthor(author) { showFilteredEpisodes(`Autor: ${author}`, CATALOG.episodes.filter(e => e.a === author)); }
+function filterByTheme(theme) { showFilteredEpisodes(`Tema: ${theme}`, CATALOG.episodes.filter(e => e.th.includes(theme))); }
 function resetFilters() {
   document.getElementById('searchInput').value = '';
   document.getElementById('searchSection').classList.add('hidden');
 }
 
-/* Dual Player: Audio / Spotify / YouTube */
-function playEpisodeById(id) {
-  playEpisodeList([id], 0);
-}
+/* ================= PLAYER TRIPLO ================= */
+function playEpisodeById(id) { playEpisodeList([id], 0); }
 function playEpisodeList(ids, startIndex = 0) {
   CURRENT_QUEUE = ids.slice();
   const ep = EP_MAP.get(ids[startIndex]);
@@ -452,9 +627,7 @@ function playEpisodeList(ids, startIndex = 0) {
 function playNextInQueue() {
   if (!CURRENT_EP || !CURRENT_QUEUE.length) return;
   const idx = CURRENT_QUEUE.indexOf(CURRENT_EP.id);
-  if (idx >= 0 && idx + 1 < CURRENT_QUEUE.length) {
-    playEpisodeList(CURRENT_QUEUE, idx + 1);
-  }
+  if (idx >= 0 && idx + 1 < CURRENT_QUEUE.length) playEpisodeList(CURRENT_QUEUE, idx + 1);
 }
 function setPlayerMode(mode) {
   PLAYER_MODE = mode;
@@ -468,7 +641,6 @@ function renderActivePlayerPane() {
   const audioPane = document.getElementById('audioContainer');
   const embedPane = document.getElementById('embedContainer');
   const audio = document.getElementById('htmlAudio');
-
   if (PLAYER_MODE === 'audio') {
     embedPane.classList.add('hidden');
     embedPane.innerHTML = '';
@@ -503,22 +675,16 @@ function renderActivePlayerPane() {
       const q = encodeURIComponent(`${CURRENT_EP.t} Diálogos Teológicos`);
       embedPane.innerHTML = `
         <div style="padding:14px;background:#161b2a;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <span>Este episódio ainda não teve o ID do YouTube vinculado automaticamente.</span>
-          <a class="btn-primary btn-sm" href="https://www.youtube.com/channel/${CATALOG.show.youtubeChannelId}/search?query=${q}" target="_blank" rel="noopener">🔴 Assistir no Canal YouTube ↗</a>
+          <span>Abrir este episódio direto no canal do YouTube:</span>
+          <a class="btn-primary btn-sm" href="https://www.youtube.com/channel/${CATALOG.show.youtubeChannelId}/search?query=${q}" target="_blank" rel="noopener">🔴 Assistir no YouTube ↗</a>
         </div>`;
     }
   }
 }
-function setSpeed(rate) {
-  document.getElementById('htmlAudio').playbackRate = rate;
-  toast(`Velocidade: ${rate}x`);
-}
-function closePlayer() {
-  document.getElementById('htmlAudio').pause();
-  document.getElementById('playerDock').classList.add('hidden');
-}
+function setSpeed(rate) { document.getElementById('htmlAudio').playbackRate = rate; toast(`Velocidade: ${rate}x`); }
+function closePlayer() { document.getElementById('htmlAudio').pause(); document.getElementById('playerDock').classList.add('hidden'); }
 
-/* Minhas Trilhas + Link Compartilhável */
+/* ================= MINHAS TRILHAS & HISTÓRICO ================= */
 function buildShareableTrailUrl(title, ids) {
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ t: title, ids }))));
   return `${location.origin}${location.pathname}#trilha=${payload}`;
@@ -526,20 +692,16 @@ function buildShareableTrailUrl(title, ids) {
 function checkSharedTrailHash() {
   if (!location.hash.startsWith('#trilha=')) return;
   try {
-    const raw = location.hash.slice('#trilha='.length);
-    const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    const data = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice('#trilha='.length)))));
     if (data?.t && Array.isArray(data.ids) && data.ids.length) {
       openTrailModal(null, { id: 'shared', title: `${data.t} (Compartilhada)`, subtitle: 'Trilha compartilhada via link.', episodeIds: data.ids });
     }
-  } catch { /* ignore invalid hash */ }
+  } catch { /* ignore */ }
 }
 function copyText(txt) {
-  navigator.clipboard?.writeText(txt).then(() => toast('Link da trilha copiado!')).catch(() => prompt('Copie o link:', txt));
+  navigator.clipboard?.writeText(txt).then(() => toast('Link copiado!')).catch(() => prompt('Copie o link:', txt));
 }
-function openMyTrailsModal() {
-  renderMyTrailsList();
-  document.getElementById('myTrailsModal').classList.remove('hidden');
-}
+function openMyTrailsModal() { renderMyTrailsList(); document.getElementById('myTrailsModal').classList.remove('hidden'); }
 function createNewTrail() {
   const inp = document.getElementById('newTrailName');
   const name = inp.value.trim();
@@ -551,14 +713,10 @@ function createNewTrail() {
   renderMyTrailsList();
   toast(`Trilha "${name}" criada!`);
 }
-function addCurrentToTrail() {
-  if (CURRENT_EP) promptAddEpisodeToTrail(CURRENT_EP.id);
-}
+function addCurrentToTrail() { if (CURRENT_EP) promptAddEpisodeToTrail(CURRENT_EP.id); }
 function promptAddEpisodeToTrail(epId) {
   let trails = getMyTrails();
-  if (!trails.length) {
-    trails = [{ id: 't_' + Date.now(), title: 'Minha Trilha Favorita', episodeIds: [] }];
-  }
+  if (!trails.length) trails = [{ id: 't_' + Date.now(), title: 'Minha Trilha Favorita', episodeIds: [] }];
   const idx = trails.length === 1
     ? 0
     : Number(prompt('Escolha o número da trilha:\n' + trails.map((t, i) => `${i + 1}. ${t.title} (${t.episodeIds.length} eps)`).join('\n'), '1')) - 1;
@@ -567,10 +725,7 @@ function promptAddEpisodeToTrail(epId) {
   saveMyTrails(trails);
   toast(`Episódio adicionado à trilha "${target.title}"!`);
 }
-function deleteMyTrail(id) {
-  saveMyTrails(getMyTrails().filter(t => t.id !== id));
-  renderMyTrailsList();
-}
+function deleteMyTrail(id) { saveMyTrails(getMyTrails().filter(t => t.id !== id)); renderMyTrailsList(); }
 function renderMyTrailsList() {
   const trails = getMyTrails();
   const el = document.getElementById('myTrailsList');
@@ -595,7 +750,6 @@ function renderMyTrailsList() {
   }).join('');
 }
 
-/* History Modal + Export/Import */
 function openHistoryModal() {
   const hist = Object.values(getHistory()).sort((a, b) => b.updatedAt - a.updatedAt);
   document.getElementById('historyList').innerHTML = hist.map(h => {
@@ -634,12 +788,9 @@ function importHistory(ev) {
   };
   reader.readAsText(file);
 }
-function clearHistory() {
-  if (!confirm('Limpar todo o histórico local?')) return;
-  saveHistory({});
-  openHistoryModal();
-}
+function clearHistory() { if (confirm('Limpar todo o histórico local?')) { saveHistory({}); openHistoryModal(); } }
 
 boot().catch(err => {
-  document.getElementById('heroDesc').textContent = 'Erro ao carregar catálogo: ' + err.message;
+  const d = document.getElementById('heroDesc');
+  if (d) d.textContent = 'Erro ao carregar catálogo: ' + err.message;
 });

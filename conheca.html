@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conheça o Portal — Diálogos Teológicos</title>
+  <meta name="description" content="Conheça a biblioteca em áudio Diálogos Teológicos: Bíblia completa em PT/EN/ES, mais de 100 livros cristãos, Diálogos de Sábado, Sermões de Domingo e Trilhas de Estudo." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #12151f;
+      --surface-2: #1a2030;
+      --border: rgba(255,255,255,0.1);
+      --text: #f3f5fa;
+      --muted: #9aa5bc;
+      --gold: #ebb95b;
+      --gold-dark: #b88427;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+    a { color: inherit; }
+
+    /* Topbar & Hero */
+    .hero {
+      background: radial-gradient(circle at 20% 20%, rgba(235,185,91,0.16), transparent 48%),
+                  radial-gradient(circle at 80% 10%, rgba(59,130,246,0.12), transparent 45%),
+                  linear-gradient(180deg, #101420 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0 64px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 44px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: 0.8px; }
+    .logo-mark {
+      width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #111; font-weight: 900;
+    }
+    .logo strong { color: var(--gold); }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: all .16s;
+      font-family: inherit;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-green:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: #fff; border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(235,185,91,0.14); border: 1px solid rgba(235,185,91,0.45);
+      color: var(--gold); font-size: 0.78rem; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(2rem, 4.5vw, 3.3rem); line-height: 1.15; max-width: 820px; margin-bottom: 16px; }
+    .hero p.lead { font-size: 1.08rem; color: #cbd5e1; max-width: 720px; margin-bottom: 26px; }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin: -30px auto 48px; position: relative; z-index: 2;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; border-top: 3px solid var(--gold);
+    }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
+    .stat-label { font-weight: 700; margin-top: 6px; font-size: 0.95rem; }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    /* Sections */
+    .section { margin-bottom: 56px; }
+    .section h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .section .sub { color: var(--muted); margin-bottom: 22px; max-width: 760px; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .feat-icon { font-size: 1.65rem; margin-bottom: 10px; }
+    .feat-card h3 { font-size: 1.05rem; margin-bottom: 6px; color: #fff; }
+    .feat-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Schedule strip */
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .day-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+    }
+    .day-name { font-size: 0.76rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.8px; }
+    .day-title { font-weight: 700; font-size: 0.96rem; margin: 4px 0; }
+    .day-desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* Preview list */
+    .preview-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .preview-chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 13px; font-size: 0.82rem; color: #e2e8f0;
+    }
+
+    /* Two-column Auth + Pix */
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px; align-items: start; }
+    .panel-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px;
+    }
+    .panel-box.pix-box { border-color: rgba(34,197,94,0.4); }
+    .panel-box.signup-box { border-color: rgba(235,185,91,0.45); }
+    .panel-box h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .panel-box p.desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+
+    /* Form */
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #dce3f0; }
+    .field input {
+      width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; font-size: 0.92rem; font-family: inherit;
+    }
+    .field input:focus { outline: none; border-color: var(--gold); }
+    .slug-hint { font-size: 0.76rem; color: var(--gold); margin-top: 4px; }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); margin: 12px 0 16px; cursor: pointer; }
+    .form-msg { margin-top: 12px; font-size: 0.86rem; padding: 10px 12px; border-radius: 9px; display: none; }
+    .form-msg.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; }
+    .form-msg.ok { display: block; background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.45); color: #bbf7d0; }
+    .form-msg.pending { display: block; background: rgba(235,185,91,0.16); border: 1px solid rgba(235,185,91,0.5); color: #fde68a; }
+
+    /* Pix */
+    .amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .amount-btn {
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .amount-btn.active { background: var(--green); color: #052e16; border-color: var(--green); }
+    .qr-wrap {
+      background: #fff; border-radius: 12px; padding: 14px; text-align: center;
+      margin: 14px auto; width: fit-content; color: #111;
+    }
+    .qr-caption { font-size: 0.78rem; font-weight: 700; margin-top: 8px; color: #111; }
+    .pix-key-box {
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.8rem; margin-bottom: 12px; word-break: break-all;
+    }
+    .pix-key-box strong { color: var(--gold); }
+    .hidden { display: none !important; }
+
+    footer {
+      border-top: 1px solid var(--border); text-align: center;
+      padding: 28px 20px; color: var(--muted); font-size: 0.84rem; margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <nav class="topbar">
+        <a class="logo" href="index.html">
+          <span class="logo-mark">✝</span>
+          <span>DIÁLOGOS <strong>TEOLÓGICOS</strong></span>
+        </a>
+        <div class="top-actions">
+          <a href="index.html" class="btn btn-ghost">🔑 Já tenho conta · Entrar</a>
+          <a href="#criar-acesso" class="btn btn-gold">✨ Criar acesso gratuito</a>
+        </div>
+      </nav>
+
+      <span class="pill">★ Biblioteca Cristã em Áudio · Acesso Gratuito com Login</span>
+      <h1>Conheça tudo o que você vai encontrar dentro do Portal Diálogos Teológicos</h1>
+      <p class="lead">
+        Uma plataforma estilo streaming feita para você estudar a Bíblia e os grandes clássicos cristãos em áudio,
+        no seu ritmo — com player integrado (Áudio Direto, Spotify e YouTube), histórico do que já ouviu e suas próprias trilhas de estudo.
+      </p>
+      <div class="hero-ctas">
+        <a href="#criar-acesso" class="btn btn-gold">🚀 Criar minha conta gratuita</a>
+        <a href="#o-que-tem" class="btn btn-ghost">📚 Ver tudo que está liberado</a>
+        <a href="#pix" class="btn btn-green">💚 Apoiar com Pix Contributivo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Números ao vivo carregados de catalogo.json -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stBible">66</div>
+        <div class="stat-label">Livros da Bíblia</div>
+        <div class="stat-sub" id="stBibleSub">Capítulo a capítulo · PT, EN e ES</div>
+      </div>
+      <div class="stat-card" style="border-top-color:var(--blue)">
+        <div class="stat-num" id="stBooks">130+</div>
+        <div class="stat-label">Livros Cristãos Completos</div>
+        <div class="stat-sub">Clássicos e teologia aplicada</div>
+      </div>
+      <div class="stat-card" style="border-top-color:var(--purple)">
+        <div class="stat-num" id="stEps">3.700+</div>
+        <div class="stat-label">Episódios Disponíveis</div>
+        <div class="stat-sub">Atualizados automaticamente toda semana</div>
+      </div>
+      <div class="stat-card" style="border-top-color:var(--green)">
+        <div class="stat-num" id="stSatSun">120+</div>
+        <div class="stat-label">Sábados &amp; Sermões</div>
+        <div class="stat-sub">Diálogos práticos + Wesley, Spurgeon e mais</div>
+      </div>
+    </section>
+
+    <!-- O que você terá acesso -->
+    <section class="section" id="o-que-tem">
+      <h2>O que você terá acesso ao criar sua conta</h2>
+      <p class="sub">Todo o conteúdo é organizado para facilitar sua rotina devocional e de estudo — no computador ou no celular.</p>
+
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">📖</div>
+          <h3>Botão Exclusivo "A BÍBLIA" (PT · EN · ES)</h3>
+          <p>Todos os 66 livros da Bíblia em um espaço dedicado e fácil de navegar: escolha o idioma (Português completo + Inglês e Espanhol em expansão), filtre Antigo ou Novo Testamento e ouça capítulo por capítulo.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📚</div>
+          <h3>Livros Completos em Ordem Exata</h3>
+          <p>Mais de 100 obras de grandes autores (C. S. Lewis, Charles Spurgeon, John Stott, Warren Wiersbe, John Piper, Timothy Keller, Louis Berkhof, John Bunyan) divididas capítulo a capítulo.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎧</div>
+          <h3>Player Triplo: Direto, Spotify ou YouTube</h3>
+          <p>Ouça direto na página (com controle de velocidade 1x a 2x e próximo capítulo automático) ou alterne com 1 clique para o Spotify ou YouTube.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🧭</div>
+          <h3>Trilhas Curadas &amp; Minhas Trilhas</h3>
+          <p>Siga jornadas temáticas prontas (Ansiedade, Graça, Oração, Família, Liderança) ou monte sua própria trilha misturando capítulos de livros, Bíblia e sermões — e compartilhe via link!</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">✅</div>
+          <h3>Histórico &amp; Continuar Ouvindo</h3>
+          <p>O portal marca automaticamente os episódios concluídos e salva exatamente o minuto onde você parou, com opção de exportar/importar seu progresso.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📅</div>
+          <h3>Estreias Novas 5 Dias por Semana</h3>
+          <p>O acervo cresce automaticamente toda semana sem você precisar procurar nada.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade semanal -->
+    <section class="section">
+      <h2>Nossa Programação Semanal (sempre às 05h)</h2>
+      <p class="sub">Novos episódios publicados automaticamente no Spotify, YouTube e aqui no Portal:</p>
+      <div class="week-grid">
+        <div class="day-card">
+          <div class="day-name">Segunda-feira</div>
+          <div class="day-title">📚 Livro Completo (PT)</div>
+          <div class="day-desc">1 obra completa lançada em ordem exata, sem repetir autor em segundas seguidas.</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Quarta-feira</div>
+          <div class="day-title">🇺🇸 Bíblia em Inglês</div>
+          <div class="day-desc">Estudo bíblico livro a livro em inglês para edificação e prática do idioma.</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Quinta-feira</div>
+          <div class="day-title">🇪🇸 Bíblia em Espanhol</div>
+          <div class="day-desc">Estudo bíblico livro a livro em espanhol capítulo a capítulo.</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Sábado</div>
+          <div class="day-title">☀️ Diálogos de Sábado</div>
+          <div class="day-desc">Recorte temático prático sobre família, ansiedade, oração, fé e rotina.</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Domingo</div>
+          <div class="day-title">⛪ Sermões de Domingo</div>
+          <div class="day-desc">Pregações clássicas de John Wesley, Spurgeon, Lloyd-Jones, Billy Graham e outros.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;">
+        <strong style="font-size:0.9rem; color:var(--gold);">Alguns autores disponíveis no acervo:</strong>
+        <div class="preview-chips" id="authorsPreview"></div>
+      </div>
+    </section>
+
+    <!-- Cadastro + Pix Contributivo -->
+    <section class="section" id="criar-acesso">
+      <div class="action-grid">
+        <!-- Criar Conta -->
+        <div class="panel-box signup-box">
+          <h3>✨ Criar meu Acesso ao Portal</h3>
+          <p class="desc">
+            Crie seu usuário e senha abaixo para liberar imediatamente toda a biblioteca. Se você já possui acesso ao Portal de Aulas do Teacher Vinícius, pode usar o mesmo login!
+          </p>
+
+          <form id="memberSignupForm" onsubmit="handleMemberSignup(event)">
+            <div class="field">
+              <label for="regName">Seu Nome</label>
+              <input id="regName" type="text" placeholder="Ex.: Maria Silva" required />
+            </div>
+            <div class="field">
+              <label for="regUser">Escolha um Usuário (login)</label>
+              <input id="regUser" type="text" placeholder="Ex.: mariasilva" oninput="updateSlugPreview(this.value)" required />
+              <div class="slug-hint" id="slugPreview">Seu login será: —</div>
+            </div>
+            <div class="field">
+              <label for="regContact">WhatsApp ou E-mail (opcional)</label>
+              <input id="regContact" type="text" placeholder="Ex.: (11) 99999-9999 ou seu@email.com" />
+            </div>
+            <div class="field">
+              <label for="regPass">Crie uma Senha (mínimo 4 caracteres)</label>
+              <input id="regPass" type="password" placeholder="••••••" minlength="4" required />
+            </div>
+            <div class="field">
+              <label for="regPassConfirm">Confirme sua Senha</label>
+              <input id="regPassConfirm" type="password" placeholder="••••••" minlength="4" required />
+            </div>
+
+            <label class="remember-row">
+              <input type="checkbox" id="regRemember" checked />
+              Manter conectado neste dispositivo
+            </label>
+
+            <button type="submit" id="signupBtn" class="btn btn-gold" style="width:100%;">
+              🚀 Criar minha conta e acessar o Portal
+            </button>
+            <div id="signupMsg" class="form-msg"></div>
+          </form>
+
+          <p style="margin-top:14px; font-size:0.84rem; color:var(--muted); text-align:center;">
+            Já criou sua conta? <a href="index.html" style="color:var(--gold); font-weight:700;">Entrar agora →</a>
+          </p>
+        </div>
+
+        <!-- Pix Contributivo -->
+        <div class="panel-box pix-box" id="pix">
+          <h3>💚 Pix Contributivo (Apoie o Ministério)</h3>
+          <p class="desc">
+            O acesso ao Portal é <strong>aberto e contributivo</strong>. Se os estudos bíblicos e livros em áudio têm abençoado a sua vida e família, você pode contribuir voluntariamente com qualquer valor para ajudar a manter a produção 24/7 no ar.
+          </p>
+
+          <div class="amounts">
+            <button type="button" class="amount-btn" data-amount="15" onclick="selectPixAmount(15, this)">R$ 15</button>
+            <button type="button" class="amount-btn" data-amount="30" onclick="selectPixAmount(30, this)">R$ 30</button>
+            <button type="button" class="amount-btn" data-amount="50" onclick="selectPixAmount(50, this)">R$ 50</button>
+            <button type="button" class="amount-btn" data-amount="100" onclick="selectPixAmount(100, this)">R$ 100</button>
+          </div>
+
+          <div class="field">
+            <label for="customPixAmount">Ou digite outro valor (deixe vazio para valor livre no banco)</label>
+            <input id="customPixAmount" type="text" placeholder="Ex.: 25,00" oninput="handleCustomAmountInput(this.value)" />
+          </div>
+
+          <div id="pixQrWrap" class="qr-wrap hidden">
+            <div id="pixQrCanvas"></div>
+            <div id="pixQrCaption" class="qr-caption">QR Code Pix</div>
+          </div>
+
+          <div class="pix-key-box">
+            <div><strong id="pixTypeText">Chave Aleatória</strong>: <span id="pixKeyDisplay"></span></div>
+            <div style="color:var(--muted); margin-top:4px;" id="pixHolderDisplay"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="copyPixCodeBtn" class="btn btn-green" onclick="copyPixBrCode()">
+              📋 Copiar Pix Copia e Cola
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="copyPixKey()">
+              🔑 Copiar apenas a Chave Pix
+            </button>
+            <a id="whatsPixBtn" class="btn btn-ghost" target="_blank" rel="noopener">
+              💬 Enviar comprovante / mensagem no WhatsApp
+            </a>
+          </div>
+          <div id="pixFeedback" class="form-msg ok" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Diálogos Teológicos</strong> · Vinícius Piratelli &copy; 2026 · Biblioteca Cristã em Áudio
+  </footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwcbwtCsgXrkeUnGDmg-jDXGK9CSeqbb8sguPPYMl0mtrLi6LiylIKaUA1ilvuDe3qJVA/exec";
+    const SEU_WHATSAPP = "5511996270172";
+    const PIX_CONFIG = {
+      tipo: "Chave Aleatória",
+      chave: "ed80cc6d-3ae0-4d3d-afe8-3bd495980ffb",
+      titular: "Vinícius Piratelli",
+      cidade: "Tremembé/SP",
+      banco: "Nubank",
+      descricao: "Apoio Dialogos Teologicos",
+      valorPadrao: 30
+    };
+
+    let selectedPixAmount = PIX_CONFIG.valorPadrao;
+    let currentBrCode = "";
+
+    function normalizeSlug(str) {
+      return String(str || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+    function updateSlugPreview(val) {
+      const s = normalizeSlug(val);
+      document.getElementById("slugPreview").textContent = s ? `Seu login será: ${s}` : "Seu login será: —";
+    }
+
+    // EMV BR Code Pix (CRC16-CCITT)
+    function stripPix(str, max) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim().slice(0, max);
+    }
+    function emvField(id, value) {
+      const v = String(value);
+      return id + String(v.length).padStart(2, "0") + v;
+    }
+    function crc16CCITT(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+    function buildPixBrCode(amount) {
+      const gui = emvField("00", "br.gov.bcb.pix");
+      const key = emvField("01", PIX_CONFIG.chave);
+      const desc = PIX_CONFIG.descricao ? emvField("02", stripPix(PIX_CONFIG.descricao, 35)) : "";
+      const mai = emvField("26", gui + key + desc);
+      const merchantName = stripPix(PIX_CONFIG.titular, 25) || "VINICIUS PIRATELLI";
+      const merchantCity = stripPix(PIX_CONFIG.cidade, 15) || "TREMEMBE";
+
+      let payload = emvField("00", "01") + mai + emvField("52", "0000") + emvField("53", "986");
+      if (typeof amount === "number" && amount > 0) {
+        payload += emvField("54", amount.toFixed(2));
+      }
+      payload += emvField("58", "BR") + emvField("59", merchantName) + emvField("60", merchantCity)
+        + emvField("62", emvField("05", "***")) + "6304";
+      return payload + crc16CCITT(payload);
+    }
+    function formatBRL(v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    function selectPixAmount(amount, btn) {
+      const custom = document.getElementById("customPixAmount");
+      const wasActive = btn && btn.classList.contains("active");
+      document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("active"));
+      custom.value = "";
+      if (wasActive) { selectedPixAmount = null; }
+      else { selectedPixAmount = amount; if (btn) btn.classList.add("active"); }
+      refreshPixUI();
+    }
+    function handleCustomAmountInput(raw) {
+      document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("active"));
+      let clean = String(raw || "").replace(/[^\d,.]/g, "").trim();
+      if (clean.includes(",")) clean = clean.replace(/\./g, "").replace(",", ".");
+      const num = parseFloat(clean);
+      selectedPixAmount = (isFinite(num) && num > 0) ? Math.min(Math.round(num * 100) / 100, 99999.99) : null;
+      refreshPixUI();
+    }
+    function refreshPixUI() {
+      const hasVal = typeof selectedPixAmount === "number" && selectedPixAmount > 0;
+      const valText = hasVal ? formatBRL(selectedPixAmount) : "valor livre";
+      document.getElementById("copyPixCodeBtn").textContent = `📋 Copiar Pix Copia e Cola (${valText})`;
+      const whatsMsg = hasVal
+        ? `Olá, Vinícius! Fiz uma contribuição de ${valText} via Pix para apoiar o Portal Diálogos Teológicos.`
+        : `Olá, Vinícius! Fiz uma contribuição via Pix para apoiar o Portal Diálogos Teológicos.`;
+      document.getElementById("whatsPixBtn").href = `https://wa.me/${SEU_WHATSAPP}?text=${encodeURIComponent(whatsMsg)}`;
+
+      currentBrCode = buildPixBrCode(selectedPixAmount);
+      const qrWrap = document.getElementById("pixQrWrap");
+      const qrCanvas = document.getElementById("pixQrCanvas");
+      if (currentBrCode && typeof QRCode !== "undefined") {
+        qrCanvas.innerHTML = "";
+        new QRCode(qrCanvas, { text: currentBrCode, width: 176, height: 176, colorDark: "#111111", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M });
+        document.getElementById("pixQrCaption").textContent = hasVal ? `QR Code Pix · ${valText}` : "QR Code Pix · Valor livre no banco";
+        qrWrap.classList.remove("hidden");
+      }
+    }
+    function showPixFeedback(txt) {
+      const el = document.getElementById("pixFeedback");
+      el.textContent = txt;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+    function copyPixBrCode() {
+      navigator.clipboard?.writeText(currentBrCode).then(() => showPixFeedback("Pix Copia e Cola copiado! Abra o app do seu banco para colar."));
+    }
+    function copyPixKey() {
+      navigator.clipboard?.writeText(PIX_CONFIG.chave).then(() => showPixFeedback("Chave Pix copiada!"));
+    }
+
+    async function handleMemberSignup(event) {
+      event.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const slug = normalizeSlug(document.getElementById("regUser").value.trim());
+      const contact = document.getElementById("regContact").value.trim();
+      const pass = document.getElementById("regPass").value.trim();
+      const passConfirm = document.getElementById("regPassConfirm").value.trim();
+      const remember = document.getElementById("regRemember").checked;
+      const msgEl = document.getElementById("signupMsg");
+      const btn = document.getElementById("signupBtn");
+
+      msgEl.className = "form-msg";
+      msgEl.textContent = "";
+
+      if (name.length < 2) { msgEl.className = "form-msg err"; msgEl.textContent = "Informe seu nome."; return; }
+      if (slug.length < 3) { msgEl.className = "form-msg err"; msgEl.textContent = "Escolha um usuário com pelo menos 3 letras ou números."; return; }
+      if (pass.length < 4) { msgEl.className = "form-msg err"; msgEl.textContent = "A senha deve ter pelo menos 4 caracteres."; return; }
+      if (pass !== passConfirm) { msgEl.className = "form-msg err"; msgEl.textContent = "As senhas não coincidem."; return; }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Criando seu acesso...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "register_member", slug, name, contact, pass })
+        });
+        const result = await res.json();
+
+        if (result && result.ok) {
+          if (result.status === "pending") {
+            const whatsApproval = `Olá, Vinícius! Criei minha conta no Portal Diálogos Teológicos (usuário: ${slug}) e aguardo liberação.`;
+            msgEl.className = "form-msg pending";
+            msgEl.innerHTML = `<strong>Cadastro criado!</strong> Seu usuário <code>${slug}</code> aguarda liberação. <a href="https://wa.me/${SEU_WHATSAPP}?text=${encodeURIComponent(whatsApproval)}" target="_blank" style="text-decoration:underline">Avisar no WhatsApp →</a>`;
+          } else {
+            const authObj = { slug, pass, studentName: result.studentName || name, role: "member", loginAt: Date.now() };
+            sessionStorage.setItem("dtAuth", JSON.stringify(authObj));
+            if (remember) localStorage.setItem("dtAuthPersistent", JSON.stringify(authObj));
+            msgEl.className = "form-msg ok";
+            msgEl.innerHTML = "<strong>Conta criada com sucesso!</strong> Entrando no Portal...";
+            setTimeout(() => { window.location.href = "index.html"; }, 900);
+          }
+        } else {
+          msgEl.className = "form-msg err";
+          msgEl.textContent = (result && result.error) ? result.error : "Não foi possível criar sua conta. Tente outro usuário.";
+        }
+      } catch {
+        msgEl.className = "form-msg err";
+        msgEl.textContent = "Erro de conexão com o servidor de cadastro. Tente novamente.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Criar minha conta e acessar o Portal";
+      }
+    }
+
+    async function loadLiveStats() {
+      try {
+        const cat = await fetch("catalogo.json?v=" + Date.now()).then(r => r.json());
+        document.getElementById("stBible").textContent = `${cat.stats.bibleBooksPt}/66`;
+        document.getElementById("stBibleSub").textContent = `${cat.stats.totalBibleEpisodes.toLocaleString("pt-BR")} estudos · 🇧🇷 PT · 🇺🇸 EN · 🇪🇸 ES`;
+        document.getElementById("stBooks").textContent = cat.stats.totalBooks;
+        document.getElementById("stEps").textContent = cat.stats.totalEpisodes.toLocaleString("pt-BR");
+        document.getElementById("stSatSun").textContent = cat.stats.totalSaturdays + cat.stats.totalSundays;
+        document.getElementById("authorsPreview").innerHTML = cat.authors.slice(0, 18)
+          .map(a => `<span class="preview-chip">${a.name}</span>`).join("");
+      } catch { /* fallback static numbers */ }
+    }
+
+    window.addEventListener("load", () => {
+      document.getElementById("pixTypeText").textContent = PIX_CONFIG.tipo;
+      document.getElementById("pixKeyDisplay").textContent = PIX_CONFIG.chave;
+      document.getElementById("pixHolderDisplay").textContent = `Titular: ${PIX_CONFIG.titular} · Banco: ${PIX_CONFIG.banco}`;
+      const defBtn = document.querySelector(`.amount-btn[data-amount="${PIX_CONFIG.valorPadrao}"]`);
+      if (defBtn) defBtn.classList.add("active");
+      refreshPixUI();
+      loadLiveStats();
+    });
+  </script>
+</body>
+</html>
