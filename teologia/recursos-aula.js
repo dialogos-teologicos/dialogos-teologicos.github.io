@@ -626,9 +626,7 @@
 
             // Carrega o manifesto central PAGES/TEOLOGIA/audios-teologia.json
             syncUI();
-            const manifestUrl = scriptSrc
-                ? new URL('PAGES/TEOLOGIA/audios-teologia.json', scriptSrc).href
-                : './audios-teologia.json';
+            const manifestUrl = 'https://teacherviniciuspiratelli.github.io/Aulas-de-Ingles/PAGES/TEOLOGIA/audios-teologia.json?v=' + Math.floor(Date.now() / 300000);
 
             fetch(manifestUrl)
                 .then(r => (r.ok ? r.json() : {}))
