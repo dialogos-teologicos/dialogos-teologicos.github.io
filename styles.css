@@ -233,6 +233,11 @@ body.auth-locked .portal-shell { visibility: hidden; pointer-events: none; heigh
   align-items: center; justify-content: center;
   background: linear-gradient(135deg, var(--gold), #a16207); color: #0b0b0d; font-weight: 900;
 }
+.logo-mark-img {
+  width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+  border: 1px solid rgba(235, 185, 91, 0.48);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
 .logo strong { color: var(--gold); }
 .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: color .15s; }
@@ -478,7 +483,7 @@ button, .btn-ghost, .btn-gold-outline, .btn-primary {
     position: relative;
   }
   .logo { font-size: 0.88rem !important; letter-spacing: 0.4px !important; white-space: nowrap; }
-  .logo-mark { width: 26px !important; height: 26px !important; font-size: 0.82rem !important; flex-shrink: 0; }
+  .logo-mark, .logo-mark-img { width: 28px !important; height: 28px !important; font-size: 0.82rem !important; flex-shrink: 0; }
   .mobile-controls { display: flex !important; }
   .desktop-only { display: none !important; }
 
