@@ -6,7 +6,7 @@
   <title>Diálogos Teológicos — Portal Streaming Cristão</title>
   <meta name="description" content="Portal Diálogos Teológicos: A Bíblia inteira em PT/EN/ES, mais de 100 livros cristãos completos, Diálogos de Sábado, Sermões de Domingo e Trilhas." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body class="auth-locked">
 
@@ -103,6 +103,7 @@
           <a href="#curso-teologia" class="nav-course-btn" onclick="openCourseView();closeMobileMenu();return false;">🎓 Curso</a>
           <a href="#livros-autor" class="nav-kdp-btn" onclick="openKdpView();closeMobileMenu();return false;">📕 6 Livros</a>
           <a href="#encontros" onclick="showHomeView();closeMobileMenu();">🎥 Encontros</a>
+          <a href="#pregacoes" onclick="openRecommendedSermonsView();closeMobileMenu();return false;">🎬 Pregações</a>
           <a href="#livros" onclick="showHomeView();closeMobileMenu();">Podcasts de Livros</a>
           <a href="#sabado" onclick="showHomeView();closeMobileMenu();">Sábados</a>
           <a href="#domingo" onclick="showHomeView();closeMobileMenu();">Domingos</a>
@@ -212,6 +213,37 @@
 
         <!-- Cartão Oficial do Autor -->
         <div class="author-card" id="authorBioCard"></div>
+      </section>
+    </main>
+
+    <!-- ================= VISÃO DEDICADA: PREGAÇÕES RECOMENDADAS (50 SERMÕES EM VÍDEO) ================= -->
+    <main id="sermonsVideoView" class="hidden">
+      <section class="section" style="margin-top:24px;">
+        <div class="bible-view-header">
+          <div>
+            <button class="btn-ghost btn-sm" onclick="showHomeView()" style="margin-bottom:12px;">← Voltar para a Home</button>
+            <h1>🎬 Pregações Recomendadas — Curadoria em Vídeo</h1>
+            <p class="muted" style="margin-top:4px;">
+              <strong>Curadoria Diálogos Teológicos:</strong> os <strong>50 sermões mais impactantes</strong> de grandes pregadores cristãos no YouTube, selecionados e organizados por <strong>etiqueta de tema</strong> e <strong>pregador</strong> para edificação.
+            </p>
+          </div>
+          <div class="bible-guide-box">
+            <strong>📌 Curadoria Separada da Produção Própria</strong>
+            <div>Estes vídeos são pregações completas de terceiros selecionadas a dedo. Clique em qualquer etiqueta abaixo para filtrar por tema e assista direto aqui no portal!</div>
+          </div>
+        </div>
+
+        <div class="chips-wrap" id="recSermonThemeChips" style="margin-bottom:16px;"></div>
+
+        <div class="bible-toolbar" style="margin-bottom:20px;">
+          <select id="recSermonPreacherSelect" class="bible-search" style="max-width:280px;" onchange="setRecSermonPreacher(this.value)">
+            <option value="ALL">Todos os Pregadores</option>
+          </select>
+          <input id="recSermonSearchInput" class="bible-search" type="search" placeholder="Buscar por título, tema ou pregador..." oninput="renderRecommendedSermons()" />
+          <span class="muted" id="recSermonCountLabel" style="font-size:0.86rem;"></span>
+        </div>
+
+        <div class="grid-results" id="recSermonsGrid"></div>
       </section>
     </main>
 
@@ -356,7 +388,10 @@
       <section class="section" id="domingo">
         <div class="section-head">
           <h2>⛪ Sermões de Domingo</h2>
-          <a class="btn-ghost" id="spotifyDomingoLink" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-gold-outline btn-sm" onclick="openRecommendedSermonsView()">🎬 50 Pregações em Vídeo →</button>
+            <a class="btn-ghost" id="spotifyDomingoLink" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+          </div>
         </div>
         <div class="carousel" id="sundayCarousel"></div>
       </section>
@@ -510,6 +545,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

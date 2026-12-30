@@ -168,6 +168,7 @@ function hideAllViews() {
   document.getElementById('bibleView').classList.add('hidden');
   document.getElementById('courseView').classList.add('hidden');
   document.getElementById('kdpView').classList.add('hidden');
+  document.getElementById('sermonsVideoView')?.classList.add('hidden');
 }
 function openBibleView() {
   hideAllViews();
@@ -186,6 +187,91 @@ function openKdpView() {
   document.getElementById('kdpView').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   renderKdpView();
+}
+let REC_SERMON_THEME = 'ALL';
+let REC_SERMON_PREACHER = 'ALL';
+function openRecommendedSermonsView() {
+  hideAllViews();
+  document.getElementById('sermonsVideoView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  initRecommendedSermonsFilters();
+  renderRecommendedSermons();
+}
+function initRecommendedSermonsFilters() {
+  const rs = CATALOG?.recommendedSermons;
+  if (!rs) return;
+  const chipsEl = document.getElementById('recSermonThemeChips');
+  chipsEl.innerHTML = [
+    `<button class="chip ${REC_SERMON_THEME === 'ALL' ? 'active' : ''}" onclick="setRecSermonTheme('ALL')">✨ Todos os Temas<span>${rs.items.length}</span></button>`,
+    ...rs.themes.map(t =>
+      `<button class="chip ${REC_SERMON_THEME === t.name ? 'active' : ''}" onclick="setRecSermonTheme('${esc(t.name).replace(/'/g, "\\'")}')">${esc(t.name)}<span>${t.count}</span></button>`
+    )
+  ].join('');
+
+  const sel = document.getElementById('recSermonPreacherSelect');
+  if (sel.options.length <= 1) {
+    sel.innerHTML = '<option value="ALL">Todos os Pregadores (' + rs.preachers.length + ')</option>' +
+      rs.preachers.map(p => `<option value="${esc(p.name)}">${esc(p.name)} (${p.count})</option>`).join('');
+  }
+  sel.value = REC_SERMON_PREACHER;
+}
+function setRecSermonTheme(theme) {
+  REC_SERMON_THEME = theme;
+  initRecommendedSermonsFilters();
+  renderRecommendedSermons();
+}
+function setRecSermonPreacher(preacher) {
+  REC_SERMON_PREACHER = preacher || 'ALL';
+  renderRecommendedSermons();
+}
+function renderRecommendedSermons() {
+  const rs = CATALOG?.recommendedSermons;
+  const grid = document.getElementById('recSermonsGrid');
+  if (!rs || !rs.items?.length) {
+    grid.innerHTML = '<p class="muted">Nenhuma pregação recomendada disponível no momento.</p>';
+    return;
+  }
+  const q = (document.getElementById('recSermonSearchInput')?.value || '').trim().toLowerCase();
+  const filtered = rs.items.filter(it => {
+    if (REC_SERMON_THEME !== 'ALL' && it.theme !== REC_SERMON_THEME) return false;
+    if (REC_SERMON_PREACHER !== 'ALL' && it.preacher !== REC_SERMON_PREACHER) return false;
+    if (q && !`${it.title} ${it.preacher} ${it.theme} ${it.hook}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('recSermonCountLabel').textContent = `Exibindo ${filtered.length} de ${rs.items.length} pregações`;
+  grid.innerHTML = filtered.map(it => `
+    <div class="card wide-card" style="flex:auto" onclick="playRecommendedSermon('${esc(it.videoId)}')">
+      <div class="card-cover-wrap">
+        <img src="${esc(it.thumb)}" loading="lazy" alt="${esc(it.title)}" />
+        <span class="card-badge">${esc(it.theme)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(it.title)}</div>
+        <div class="card-sub" style="color:var(--gold);font-weight:700;">🎤 ${esc(it.preacher)}</div>
+        ${it.hook ? `<div class="card-sub" style="margin-top:4px;white-space:normal;line-height:1.35;">${esc(it.hook)}</div>` : ''}
+      </div>
+    </div>
+  `).join('') || '<p class="muted">Nenhuma pregação encontrada com esse filtro.</p>';
+}
+function playRecommendedSermon(videoId) {
+  const it = CATALOG?.recommendedSermons?.items?.find(x => x.videoId === videoId);
+  if (!it) return;
+  CURRENT_EP = {
+    id: `rec:${it.videoId}`,
+    t: it.title,
+    b: `Curadoria • ${it.theme}`,
+    a: it.preacher,
+    img: it.thumb,
+    aud: '',
+    yt: it.videoId,
+    sp: ''
+  };
+  CURRENT_QUEUE = [];
+  document.getElementById('playerDock').classList.remove('hidden');
+  document.getElementById('playerImg').src = it.thumb;
+  document.getElementById('playerTitle').textContent = it.title;
+  document.getElementById('playerSub').textContent = `🎤 ${it.preacher} • ${it.theme}`;
+  setPlayerMode('youtube');
 }
 function showHomeView() {
   hideAllViews();
@@ -490,10 +576,11 @@ async function boot() {
   renderUpcoming();
   checkSharedTrailHash();
 
-  // Deep-link support from theology lesson back-buttons (#curso-teologia, #livros-autor, #biblia)
+  // Deep-link support from theology lesson back-buttons (#curso-teologia, #livros-autor, #biblia, #pregacoes)
   if (location.hash === '#curso-teologia') openCourseView();
   else if (location.hash === '#livros-autor') openKdpView();
   else if (location.hash === '#biblia') openBibleView();
+  else if (location.hash === '#pregacoes') openRecommendedSermonsView();
 
   document.getElementById('searchInput').addEventListener('input', (e) => {
     const q = e.target.value.trim();
